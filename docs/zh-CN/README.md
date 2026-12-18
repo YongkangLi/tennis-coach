@@ -104,6 +104,8 @@ python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
 
 ## 用自己的录像时
 
+原片不用挪。哪天打的球，就去哪个日期的文件夹里找，比如 `20250412/`。自己的复盘在 `reports/player/`，对手的在 `reports/opponent/`。重新选片去 `highlights/`，看成片去 `videos/`。各平台的视频和封面在 `social/platform-edits/`，小红书图文在 `social/rednote/`。
+
 - **怎么把慢动作卡在击球那一下？** 靠运动检测只能大致找到打球的片段。要给动作打分或让配乐卡准节奏，还得对照画面，确认球拍碰到球的那一刻。可以导入格式兼容的击球记录，也可以手动标记。详见[录像剪辑和多机位同步（英文）](../../skills/tennis-coach/references/timing.md)。
 - **想看看这段时间练得怎么样？** 把几次条件相近的训练放在一起比。怎么整理复盘报告、设置视频章节和记录进步，见[训练复盘指南（英文）](../../skills/tennis-coach/references/review.md)。
 

@@ -1,12 +1,15 @@
 # Creating a review
 
+Use `R="$D/reports/player"` for the player or `R="$D/reports/opponent"` for the opponent. Place the selected frame strips in `$R/frames/` and use paths like `frames/example.jpg` in the report. Keep supporting videos in R so the viewer still works when the session moves.
+
 Run trim.py first. Set camera to the primary view name if different from Side camera. Write a UTF-8 notes.json in the same output folder. The skill does not assign grades from statistics. Base findings on the actual clips and specify the rubric, evidence and uncertainty. For an edit-only request, the clips, index, CSV or reel may be enough. Do not invent a coaching assessment to fill a page.
 
     python "$S/scripts/review.py" "$R" "$R/notes.json"
+    python "$S/scripts/workspace.py" "$D"
 
 This writes Review.html and tennis-progress.json. Keep them beside clips/, index.json, rallies.csv and any referenced media. Pass --previous with the path to another compatible tennis-progress.json for a prior score comparison. Match the player's identity, recording context and rubric before drawing a trend. A different shirt alone should not change an established player key. Summarize progress from comparable sessions, not from a change of camera.
 
-Use the following fields in notes.json.
+Use the following fields in notes.json. A clip browser can omit scores and drills when no coaching was requested.
 
 - date (YYYY-MM-DD), player (stable local label), context, title (main takeaway), focus (brief cue and what to watch).
 - level, confidence and limit are strings. If there is no supporting match evidence, describe technique only. A video estimate is informal. Avoid automatic NTRP to UTR conversions.

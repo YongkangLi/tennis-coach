@@ -6,11 +6,19 @@ Sacas abierto y cierras el punto de derecha. ¿Por dónde cortas el vídeo? Si e
 
 Para montar esa jugada y un intercambio de reveses basta una cámara. Si también grabaste desde el fondo, podrás repetir el punto desde allí o cambiar de plano a mitad del peloteo.
 
-Guarda los vídeos y el plan de montaje en tu equipo, fuera de la carpeta de Tennis Coach. En una terminal de macOS o Linux, activa tu entorno de Python y entra en la carpeta de `side.mp4`. Ajusta `S` a la ruta de instalación de Tennis Coach y `H` a una carpeta nueva para el montaje.
+En una terminal de macOS o Linux, activa tu entorno de Python y entra en la carpeta de `side.mp4`, fuera de la de Tennis Coach. El vídeo original se queda donde está.
+
+Cambia `20250412` por la fecha del partido, con el año, el mes y el día seguidos. Si ya tienes un informe de ese partido, pon en `D` la ruta de la misma carpeta con fecha. En `highlights/` (`H`) tendrás el selector y los clips.
+
+Usa la misma terminal para todos los pasos. El último comando te muestra la ruta del plan de montaje en la carpeta temporal `T`.
 
 ```sh
 S="${CODEX_HOME:-$HOME/.codex}/skills/tennis-coach"
-H=highlights-output
+D=20250412
+H="$D/highlights"
+T=$(mktemp -d)
+python "$S/scripts/workspace.py" "$D" --prepare highlights
+printf '%s\n' "$T/plan.json"
 ```
 
 ## 1. Escoge los peloteos
@@ -20,7 +28,8 @@ Empieza por jugadas de dos a cuatro golpes tuyos. En la del saque y la derecha, 
 ¿Ya tienes un archivo `index.json` del entrenamiento y has comprobado cuándo golpeaste cada bola? Con este comando puedes hacer una primera selección.
 
 ```sh
-python "$S/scripts/highlights.py" suggest index.json plan.json --limit 18 --min-hits 2 --max-hits 4
+python "$S/scripts/highlights.py" suggest "$D/reports/player/index.json" \
+  "$T/plan.json" --limit 18 --min-hits 2 --max-hits 4
 ```
 
 El comando propone hasta 18 jugadas, una por peloteo. Busca variedad de golpes según las etiquetas del índice. Para saber si le pegaste bien o si ganaste el punto con ese golpe, tendrás que ver el vídeo. Aprovecha para borrar los golpes marcados por error.
@@ -31,7 +40,7 @@ Si el índice solo recoge movimiento, revisa esos tramos y prepara `plan.json` a
 
 Toma los tiempos en segundos desde el inicio de la grabación principal. Fíjate en el clip 2. Sacas en el segundo 43 y pegas la derecha en el 46,2. Para ver la jugada completa, corta del 41,1 al 47,8. En JSON los decimales se escriben con punto.
 
-Adapta el ejemplo a tu vídeo y guárdalo como `plan.json` o edita el borrador que ya tienes.
+Adapta el ejemplo a tu vídeo y guárdalo como `plan.json` en la ruta que te mostró la terminal. Si ya tienes un borrador, edítalo ahí mismo.
 
 ```json
 {
@@ -95,17 +104,18 @@ En ambos casos puedes encuadrar la segunda toma con un `crop` dentro de `angle`.
 
 ## 4. Prueba distintos órdenes en el navegador
 
-Con el plan listo, genera los clips y un primer montaje en la carpeta vacía `$H`.
+Con el plan listo, genera los clips y un primer montaje en la carpeta vacía `$H`. Si has usado `angle`, añade `--angle court.mp4` al final del primer comando con el nombre del vídeo de la segunda cámara.
 
 ```sh
-python "$S/scripts/highlights.py" build side.mp4 plan.json "$H" --target 90
+python "$S/scripts/highlights.py" build side.mp4 "$T/plan.json" "$H" --target 90
+python "$S/scripts/workspace.py" "$D"
 ```
 
-Si has usado `angle`, añade `--angle court.mp4` con el nombre del vídeo de la segunda cámara.
+El segundo comando crea dos accesos directos en la carpeta del partido. Desde `clips/` puedes ver los clips y desde `frames/`, las miniaturas. Si tu sistema no admite estos accesos, abre `highlights.html` en cada carpeta y pulsa el enlace. Los archivos se guardan una sola vez.
 
 Con `--target 90`, el programa añade clips desde el principio de la lista hasta acercarse a los 90 segundos. Tiene en cuenta la duración de cada jugada en el formato elegido. Con los dos puntos del ejemplo, el montaje original dura unos 16 segundos. Para ver primero el saque y después los reveses, usa `--ids 2,1`.
 
-Abre `Pick your clips.html` en el navegador. Funciona sin conexión. Deja el archivo en la misma carpeta que `Clips/`, `Previews/`, `Selection.json` y `Highlights.mp4`.
+En `highlights/` encontrarás `Pick your clips.html`. Ábrelo en el navegador. Funciona sin conexión. Deja el archivo en la misma carpeta que `Clips/`, `Previews/`, `Selection.json` y `Highlights.mp4`.
 
 1. Pulsa **First cut** para ver el montaje inicial. Revisa las miniaturas y pulsa en ellas para ver cada clip.
 2. Pulsa **Use first cut** para retocar ese montaje o **Clear** para empezar de cero. Añade jugadas con `+`.
@@ -116,11 +126,12 @@ También puedes descargar `picks.json` con **Save picks**. Si pones el saque ant
 
 ## 5. Guarda el vídeo final
 
-El primer comando usa el orden y el formato de `picks.json` y añade música. Mueve el archivo a tu carpeta de trabajo o indica su ruta completa. El segundo monta los dos puntos en horizontal con el sonido de la pista. Elige nombres nuevos para cada vídeo y cada portada.
+El primer comando usa el orden y el formato de `picks.json` y añade música. Guarda el archivo descargado en `highlights/` o indica su ruta completa. El segundo monta los dos puntos en horizontal con el sonido de la pista. Los dos guardan el vídeo en `videos/`. Si elegiste una red social, guarda el vídeo y la portada en `social/platform-edits/` como en el ejemplo de TikTok de más abajo. Elige nombres nuevos para cada vídeo y cada portada.
 
 ```sh
-python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o final.mp4
-python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
+python "$S/scripts/highlights.py" reel "$H" --picks "$H/picks.json" \
+  --music auto -o "$D/videos/final.mp4"
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o "$D/videos/court-only.mp4"
 ```
 
 `reel` respeta tu selección y crea un capítulo por clip, sin ajustar el montaje a los 90 segundos. En el formato original une los clips sin volver a codificar el vídeo. Para redes, los vuelve a codificar con el nuevo encuadre. Todo se guarda en tu equipo, sin publicar nada.
@@ -140,12 +151,12 @@ Para cambiar de plano antes o alargar la cámara lenta, modifica `plan.json` y e
 | `facebook-feed` | 4:5 | El mismo montaje de Facebook Reels, adaptado al feed. |
 | `rednote` | 3:4 | Diario de entreno con cada punto entero, su título y el comentario opcional de `detail`. |
 
-Para TikTok, prueba a abrir con el saque. Este ejemplo cambia el título del primer clip y guarda una portada del momento en que golpeas la bola.
+Para TikTok, prueba a abrir con el saque. Este ejemplo cambia el título del primer clip y guarda en `social/platform-edits/` el vídeo y una portada del momento en que golpeas la bola.
 
 ```sh
 python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform tiktok \
-  --headline 'Saque abierto y derecha al hueco' --cover cover.jpg \
-  --music auto -o tiktok.mp4
+  --headline 'Saque abierto y derecha al hueco' --music auto \
+  --cover "$D/social/platform-edits/tiktok.jpg" -o "$D/social/platform-edits/tiktok.mp4"
 ```
 
 - Si se pierde el lanzamiento del saque, añade `--keep-timing` para conservar el principio y el final de cada clip.

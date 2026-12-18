@@ -1,11 +1,26 @@
 ---
 name: tennis-coach
-description: Trim tennis footage into rallies, coach a player or opponent, align multiple camera angles, and edit slow-motion highlights with an offline picker, shot-synced music and Instagram, Facebook, TikTok or RedNote (小红书) exports. Use for new recordings or follow-up edits from a tennis review.
+description: Trim tennis footage into rallies, organize session files by date, coach a player or opponent, align multiple camera angles, and edit slow-motion highlights with an offline picker, shot-synced music and Instagram, Facebook, TikTok or RedNote (小红书) exports. Use for new recordings or follow-up edits from a tennis review.
 ---
 
 # Tennis Coach
 
-Use the relevant workflow below. Set S to this skill's directory. Work in a new output folder alongside the user's recording. Preserve the source. Keep credentials, private links, raw tracking data and working files out of deliverables. All scripts use local files.
+Use the relevant workflow below. Set S to this skill's directory, V to the original recording and T to temporary storage. Keep credentials, private links, raw tracking data and working files out of deliverables. All scripts use local files.
+
+## Session folders
+
+Unless the user specifies a destination, group all outputs from one practice in a single `YYYYMMDD/` folder D beside the recording. Use the playing date from the user, recording name or reliable local capture time. If unknown, ask for the date or use the processing date and label it as such. Reuse the matching session for follow-ups and additional cameras, including when V is already inside D or D/videos. For a separate practice on the same day, use a distinct subfolder such as `YYYYMMDD/evening/`.
+
+For dated sessions run `python "$S/scripts/workspace.py" "$D" --prepare player highlights`, replacing the example arguments with just the destinations needed. Honor explicit paths and reuse older pickers in place. Move existing files only when asked to organize them. In that case move each report or picker as a unit with its media, check for collisions first and leave unrelated files alone.
+
+| Argument | Destination inside D |
+| --- | --- |
+| `player`, `opponent` | Set `R="$D/reports/player"` or `R="$D/reports/opponent"`. Keep each review, index, clips, frames and supporting videos together. |
+| `highlights` | Set `H="$D/highlights"` for the picker, candidates, previews and first cut. Reuse the built picker for new selections. |
+| `videos` | `videos/` for finished reels, standalone edits and recordings the user wants filed |
+| `social`, `rednote` | `social/platform-edits/` for platform videos and covers, `social/rednote/` for post packages |
+
+After rendering or organizing a dated session, run `python "$S/scripts/workspace.py" "$D"` to add relative shortcuts under `clips/` and `frames/` for available media. On drives without directory links, the helper creates local HTML links. Keep intermediate files in T and use fresh names for revisions. Check the links and give the user the session folder and requested deliverables.
 
 ## Setup and footage
 

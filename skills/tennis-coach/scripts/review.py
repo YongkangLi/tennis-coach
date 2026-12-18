@@ -5,6 +5,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def build(d,notes,prior):
     doc=json.loads((d/'index.json').read_text(encoding="utf-8-sig"))
     config=json.loads(notes.read_text(encoding="utf-8-sig"))
+    # A clip-only review still needs these collections to initialize the player.
+    config.setdefault("scores", {})
+    config.setdefault("drills", [])
     if config.get("source") and not re.fullmatch(r"https://swing\.vision/matches/[A-Za-z0-9_-]+/?",config["source"]):
         raise ValueError("Use a plain SwingVision match URL without credentials or query parameters, or omit source")
     def media(name):

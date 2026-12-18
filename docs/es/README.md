@@ -107,6 +107,8 @@ Por defecto se conserva el montaje en 16:9. Para quitar los rótulos, cambia `--
 
 ## Cuando uses tus propias grabaciones
 
+Para retomar el partido del 12 de abril de 2025, abre `20250412/`. El original sigue en su sitio. En `reports/player/` tienes tu informe y en `reports/opponent/`, el de tu rival. Para cambiar la selección, abre `highlights/`. Los montajes finales van a `videos/`, los vídeos para redes y sus portadas a `social/platform-edits/` y los textos e imágenes para Xiaohongshu a `social/rednote/`.
+
 La detección de movimiento da pistas sobre dónde buscar los peloteos. Antes de valorar un golpe o cuadrarlo con la música, comprueba en el vídeo cuándo toca tu raqueta la pelota. Puedes partir de un registro de golpes compatible o marcar los impactos a mano. Un entrenamiento solo da una idea aproximada de tu nivel.
 
 - [Cómo recortar los peloteos y sincronizar las cámaras](../../skills/tennis-coach/references/timing.md) (en inglés). Incluye la detección de movimiento y el uso de registros de golpes guardados en tu equipo.

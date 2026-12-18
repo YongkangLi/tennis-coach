@@ -116,17 +116,25 @@ class ReelTests(unittest.TestCase):
         self.assertGreater(np.std(np.frombuffer(data, np.float32)), .005)
 
     def test_review(self):
-        folder = self.root/"review"
+        day = self.root/"20250101"
+        self.run_script("workspace.py", day, "--prepare", "player")
+        folder = day/"reports/player"
         clip = dict(id=42, start=.2, end=4, shots=[dict(focus=True, kind="forehand", t=1.9)])
         index = self.root/"index.json"
         index.write_text(json.dumps(dict(source=self.src.name, duration=5, clips=[clip])))
         self.run_script("trim.py", self.src, index, folder)
-        notes = self.root/"notes.json"
+        notes = folder/"notes.json"
         notes.write_text(json.dumps(dict(date="2025-01-01", player="Player", camera="Baseline",
-            context="Demo", scores={}, dimensions={}, drills=[], title="Test")))
+            context="Demo", title="Test")))
         self.run_script("review.py", folder, notes)
+        self.run_script("workspace.py", day)
         self.assertTrue((folder/"Review.html").is_file())
-        self.assertEqual(json.loads((folder/"tennis-progress.json").read_text())["player"],"Player")
+        progress = json.loads((folder/"tennis-progress.json").read_text())
+        self.assertEqual(progress["player"], "Player")
+        self.assertEqual(progress["scores"], {})
+        self.assertEqual(progress["drills"], [])
+        self.assertTrue((folder/"clips/042.mp4").is_file())
+        self.assertTrue((day/"clips/player/042.mp4").is_file() or (day/"clips/player.html").is_file())
         self.run_script("continuous.py", folder)
         self.assertEqual(len(probe(folder/"All clips.mp4")["chapters"]),1)
 

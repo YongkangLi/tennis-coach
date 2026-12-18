@@ -1,5 +1,10 @@
 # Working with recordings
 
+For a new session, set D to the recording date folder, T to temporary storage and V to the input video. For example, to trim the player's rallies use the following setup. For the opponent, change both instances of `player` to `opponent`.
+
+    python "$S/scripts/workspace.py" "$D" --prepare player
+    R="$D/reports/player"
+
 Record all edit points in seconds from the start of the named, untrimmed file. On variable frame rate sources use timestamps. Sync by the motion of the same racket or ball at distinctive contacts. Allow for the sound travel time across the court. For two continuous recordings try `python "$S/lib/ffmpeg/sync.py" "$V" "$B" --max-offset 600 --json`. Its positive offset means B started later, so subtract that offset to get B time. Opposite microphones can emphasize different players. Check the result visually. For matches (a1,b1) and (a2,b2) use b = b1 + (a-a1)*(b2-b1)/(a2-a1). If an intervening rally fails, split at edits or use separate verified starts per excerpt. For three or more views repeat relative to the same original.
 
 For an accessible SwingVision session, inspect the type and the visible player for each side. Use shot times where available. A compatible local shot JSON contains a list or a data array of records with sid, pid, started_at (timezone included), player (host or guest), hit_type, hit_wing, optional hidden. Group IDs can skip numbers. The index omits isolated feeds, groups outside the primary footage and groups without a target hit by default. It includes serve attempts. Distinguish feeds, serves and returns when computing rates. Check tags manually. A net clearance tag alone cannot establish a ball landed in.
@@ -24,9 +29,10 @@ A motion search can miss a low forehand even if the person stays centered. Check
 
 For excerpts from different sources, extract each interval separately, then concatenate compatible excerpts with independent audio trims. For example, change the times to the selected shots.
 
+    python "$S/scripts/workspace.py" "$D" --prepare videos
     python "$S/lib/ffmpeg/cut.py" "$V" --start 6.2 --end 9.5 --accurate --no-keep-hevc -o "$T/a.mp4"
     python "$S/lib/ffmpeg/cut.py" "$OTHER" --start 7.0 --end 10.1 --accurate --no-keep-hevc -o "$T/b.mp4"
-    python "$S/lib/ffmpeg/join.py" "$T/a.mp4" "$T/b.mp4" -o "$R/Selection.mp4"
+    python "$S/lib/ffmpeg/join.py" "$T/a.mp4" "$T/b.mp4" -o "$D/videos/Selection.mp4"
 
 For the entire session or a favorites export use the same-source H.264 clips and index already produced by trim.py. These commands reuse the video stream and rebuild audio on one timeline. They also add a chapter per clip with the original start time. The optional selection file is a JSON array of clip IDs as saved by the viewer. Choose only the requested outputs.
 
@@ -36,5 +42,6 @@ For the entire session or a favorites export use the same-source H.264 clips and
 For a reviewed index and a new output directory R, render all intervals with
 
     python "$S/scripts/trim.py" "$V" "$T/index.json" "$R"
+    python "$S/scripts/workspace.py" "$D"
 
 To trim just selected rallies, supply --ids 4,12,8. For the side-by-side player detail and full court from a single recording, use the same recording twice with the same start in each panel. Label the crop clearly.

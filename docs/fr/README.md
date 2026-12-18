@@ -110,6 +110,8 @@ Par défaut, le montage reste en 16:9. Pour enlever les titres, remplacez `--hea
 
 ## Passer à vos propres vidéos
 
+Pour reprendre le match du 12 avril 2025, rouvrez `20250412/`. La vidéo d’origine reste à sa place. Vous y trouverez votre bilan dans `reports/player/`, celui de votre adversaire dans `reports/opponent/`, la sélection dans `highlights/` et le montage final dans `videos/`. Les vidéos pour les réseaux sociaux et leurs couvertures vont dans `social/platform-edits/`, les textes et images pour Xiaohongshu dans `social/rednote/`.
+
 - [Préparer les vidéos et synchroniser les caméras](../../skills/tennis-coach/references/timing.md) (en anglais) explique comment découper les échanges à partir des mouvements ou d’un relevé de frappes enregistré sur votre ordinateur.
 - [Faire un montage de vos plus beaux points](../../skills/tennis-coach/references/highlights.fr.md) vous guide pour repérer les frappes, régler les ralentis, recadrer l’image, changer d’angle et choisir les extraits et la musique.
 - [Faire un bilan technique](../../skills/tennis-coach/references/review.md) (en anglais) détaille le contenu du bilan, les chapitres vidéo et le suivi des progrès.

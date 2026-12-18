@@ -4,17 +4,23 @@
 
 Service extérieur, puis coup droit dans le court ouvert. Si vous ne gardez que le coup droit, on se demande où est passé le relanceur. En remontant jusqu’au lancer de balle, on voit tout de suite comment vous l’avez déporté.
 
-Une seule caméra suffit. Vous allez d’abord choisir où couper chaque échange et placer les ralentis dans `plan.json`. Vous déciderez ensuite dans votre navigateur quels extraits garder et dans quel ordre. Si vous avez déjà le fichier `Pick your clips.html`, passez directement à l’étape 4.
+Une seule caméra suffit. Vous allez d’abord choisir où couper chaque échange et placer les ralentis dans `plan.json`. Vous déciderez ensuite dans votre navigateur quels extraits garder et dans quel ordre. Si vous avez déjà le fichier `Pick your clips.html`, passez à l’étape 4 après avoir défini `S`, `D` et `H` ci-dessous.
 
 ## Avant de commencer
 
-Gardez vos vidéos et votre plan de montage sur votre ordinateur, en dehors du dossier de Tennis Coach. Sous macOS ou Linux, ouvrez un terminal, activez votre environnement Python et placez-vous dans le dossier qui contient `side.mp4`.
+Sous macOS ou Linux, ouvrez un terminal, activez votre environnement Python et placez-vous dans le dossier qui contient `side.mp4`, en dehors du dossier de Tennis Coach. La vidéo d’origine reste à sa place.
 
-Adaptez les deux chemins ci-dessous. `S` désigne le dossier où vous avez installé Tennis Coach et `H` un nouveau dossier pour le montage.
+Remplacez `20250412` par la date de la séance, dans l’ordre année, mois, jour. Si vous avez déjà un bilan de cette séance, indiquez dans `D` le chemin du dossier daté qui le contient. Vous retrouverez votre sélection dans `highlights/` (`H`).
+
+Gardez le même terminal ouvert pour la suite. La dernière commande affiche le chemin du plan de montage dans le dossier temporaire `T`.
 
 ```sh
 S="${CODEX_HOME:-$HOME/.codex}/skills/tennis-coach"
-H=highlights-output
+D=20250412
+H="$D/highlights"
+T=$(mktemp -d)
+python "$S/scripts/workspace.py" "$D" --prepare highlights
+printf '%s\n' "$T/plan.json"
 ```
 
 ## 1. Repérer les points à garder
@@ -22,7 +28,8 @@ H=highlights-output
 **Vous avez déjà vérifié les frappes dans l’index de la séance ou du bilan ?** Demandez une première sélection de 18 extraits au maximum.
 
 ```sh
-python "$S/scripts/highlights.py" suggest index.json plan.json --limit 18 --min-hits 2 --max-hits 4
+python "$S/scripts/highlights.py" suggest "$D/reports/player/index.json" \
+  "$T/plan.json" --limit 18 --min-hits 2 --max-hits 4
 ```
 
 Vous obtenez au plus un extrait par échange. La commande `suggest` s’appuie sur les types de coups indiqués dans l’index pour varier les enchaînements. Elle ne sait pas si vous avez bien frappé la balle ni si le coup est gagnant. Revoyez chaque passage et supprimez les frappes repérées à tort.
@@ -35,7 +42,7 @@ Laissez le temps de voir la préparation, puis le replacement ou la réception a
 
 ## 2. Choisir où couper et où ralentir
 
-Ouvrez `plan.json` ou créez-le sur ce modèle. L’exemple fonctionne avec une seule caméra.
+Ouvrez `plan.json` à l’emplacement indiqué plus haut ou créez-le à cet endroit sur le modèle ci-dessous. L’exemple fonctionne avec une seule caméra.
 
 ```json
 {
@@ -97,17 +104,20 @@ Vous pouvez ajouter le champ `crop` dans `angle` pour recadrer la seconde vue in
 
 ## 3. Créer les extraits et un premier montage
 
-Vérifiez que le dossier désigné par `H` est vide. S’il n’existe pas, `build` le créera. Si vous avez renseigné `angle` dans au moins un extrait, ajoutez `--angle court.mp4` à la commande.
+Vérifiez que le dossier désigné par `H` est vide. Si vous avez renseigné `angle` dans au moins un extrait, ajoutez `--angle court.mp4` à la fin de la première commande.
 
 ```sh
-python "$S/scripts/highlights.py" build side.mp4 plan.json "$H" --target 90
+python "$S/scripts/highlights.py" build side.mp4 "$T/plan.json" "$H" --target 90
+python "$S/scripts/workspace.py" "$D"
 ```
 
 La commande `build` crée tous les extraits. Pour le premier montage, elle les prend dans l’ordre de la liste et s’arrête au plus près de la durée visée avec `--target`, ici 90 secondes. Avec nos deux points, vous obtiendrez environ 16 secondes de vidéo. Envie de commencer par le service ? Ajoutez `--ids 2,1` pour placer le 02 avant le 01.
 
+La seconde commande crée deux raccourcis dans le dossier de la séance. Vous accédez aux extraits par `clips/` et aux vignettes par `frames/`, sans dupliquer les fichiers. Si votre système ne permet pas de créer ces raccourcis, ouvrez le lien dans `highlights.html` dans chacun de ces dossiers.
+
 ## 4. Faire votre sélection dans le navigateur
 
-Ouvrez `Pick your clips.html`. La page fonctionne hors ligne. Laissez-la dans le même dossier que `Clips/`, `Previews/`, `Selection.json` et `Highlights.mp4`.
+Dans `highlights/`, ouvrez `Pick your clips.html`. La page fonctionne hors ligne. Laissez-la dans le même dossier que `Clips/`, `Previews/`, `Selection.json` et `Highlights.mp4`.
 
 1. Regardez le premier montage avec **First cut** et vérifiez les vignettes. Le filtre **Alternates** vous montre les extraits laissés de côté.
 2. Pour partir du premier montage, cliquez sur **Use first cut**. Pour repartir de zéro, choisissez **Clear**.
@@ -118,26 +128,27 @@ Le navigateur ne mémorise pas toujours vos choix. Avant de fermer la page, cliq
 
 ## 5. Exporter le MP4
 
-Utilisez le dossier `H` qui correspond à votre sélection. Le format choisi, l’habillage et la musique s’appliquent à l’export. Le MP4 reste sur votre ordinateur. Rien n’est publié en ligne.
+Utilisez le dossier `H` qui correspond à votre sélection. Le format choisi, l’habillage et la musique s’appliquent à l’export. Les deux commandes ci-dessous enregistrent le montage horizontal dans `videos/`. Si vous avez choisi une plateforme, enregistrez plutôt le MP4 et sa couverture dans `social/platform-edits/`, comme dans l’exemple TikTok plus bas. Rien n’est publié en ligne.
 
-- La première commande crée `final.mp4` avec votre sélection et une musique originale. Placez le fichier `picks.json` téléchargé dans votre dossier de travail ou indiquez son chemin complet.
+- La première commande crée `final.mp4` avec votre sélection et une musique originale. Placez le fichier `picks.json` téléchargé dans `highlights/` ou indiquez son chemin complet.
 - La seconde crée `court-only.mp4` avec les extraits 02 et 01, dans cet ordre, et le son du court seul.
 
 ```sh
-python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o final.mp4
-python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
+python "$S/scripts/highlights.py" reel "$H" --picks "$H/picks.json" \
+  --music auto -o "$D/videos/final.mp4"
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o "$D/videos/court-only.mp4"
 ```
 
 Avec `reel`, vous gardez tous les extraits dans l’ordre choisi, quelle que soit la durée visée au départ. Seul le format d’origine permet de les assembler sans réencoder la vidéo.
 
 ### Adapter le montage aux réseaux sociaux
 
-Pour TikTok, essayez d’ouvrir sur le service avec un titre court. Cette commande crée aussi une image de couverture au moment de la première frappe. Choisissez de nouveaux noms pour le MP4 et le JPEG à chaque export.
+Pour TikTok, essayez d’ouvrir sur le service avec un titre court. Vous retrouverez la vidéo et sa couverture, prise au moment de la première frappe, dans `social/platform-edits/`. Choisissez de nouveaux noms pour le MP4 et le JPEG à chaque export.
 
 ```sh
 python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform tiktok \
-  --headline 'Service extérieur, court ouvert' --cover cover.jpg \
-  --music auto -o tiktok.mp4
+  --headline 'Service extérieur, court ouvert' --music auto \
+  --cover "$D/social/platform-edits/tiktok.jpg" -o "$D/social/platform-edits/tiktok.mp4"
 ```
 
 Les options de montage fonctionnent avec `build` et `reel`. Si vous précisez `--platform`, votre choix l’emporte sur celui de `picks.json`. Voici quelques idées de montage selon le format.

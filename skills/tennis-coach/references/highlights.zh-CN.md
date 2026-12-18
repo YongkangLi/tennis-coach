@@ -6,7 +6,7 @@
 
 下面就拿两分球试试。一分是反手斜线变直线，另一分是发球抢攻。先把这两分各剪一段，击球时稍微放慢，再挑哪一分放在开头。一个机位就够，有底线视角的话，还能把发抢那一分从头再放一遍。
 
-**已经有选片页了？** 直接看第 3 步。只想让 Codex 代剪，选好以后把编号发给它就行。
+**已经有选片页了？** 直接打开 `highlights/Pick your clips.html`，跳过第 3 步的剪片命令。选好以后，把编号发给 Codex 就行。
 
 ## 1. 看原片，记下自己打的那几拍
 
@@ -14,24 +14,31 @@
 
 往前多留一点，能看见启动、转肩、引拍。往后也别切太急，等球落地，或是等自己收拍回位。开场可以先来个全场飞奔救球的镜头，中间穿插几次上网截击，最后挑一分看得清落点的收尾。
 
-把录像和剪辑用的文件放在同一个工作目录里，跟技能目录分开。以下假设场边拍的原片叫 `side.mp4`。在 macOS 或 Linux 终端里激活 Python 环境，进入工作目录。下面的 `S` 指向技能的安装位置，`H` 是这次剪辑要用的新目录，按需修改。
+在 macOS 或 Linux 终端里激活 Python 环境，进入场边录像 `side.mp4` 所在的文件夹。录像放在技能目录之外，原片不用挪。把 `20250412` 换成拍摄当天的日期，年、月、日连写。要是这场球已经复盘过，`D` 就用之前那个日期文件夹的路径。
+
+`H` 是选片用的文件夹，先留空。剪辑清单放在临时文件夹 `T` 里，最后一条命令会显示清单的完整路径。下面的命令都在同一个终端窗口里运行。
 
 ```sh
 S="${CODEX_HOME:-$HOME/.codex}/skills/tennis-coach"
-H=highlights-output
+D=20250412
+H="$D/highlights"
+T=$(mktemp -d)
+python "$S/scripts/workspace.py" "$D" --prepare highlights
+printf '%s\n' "$T/plan.json"
 ```
 
 **只有录像的话，直接看第 2 步。** 如果已经做过复盘，手里的 `index.json` 也有核对过的击球时间，可以先让脚本帮忙挑一轮。
 
 ```sh
-python "$S/scripts/highlights.py" suggest index.json plan.json --limit 18 --min-hits 2 --max-hits 4
+python "$S/scripts/highlights.py" suggest "$D/reports/player/index.json" \
+  "$T/plan.json" --limit 18 --min-hits 2 --max-hits 4
 ```
 
 脚本最多挑出 18 段，每个回合只取一段，优先挑打法有变化的，比如底线进攻后跟进截击。光靠标签看不出挥拍顺不顺、这球有没有直接得分，还得回看录像。把标错的击球删掉，喜欢的片段往前排。要是索引里只记了哪些时段有人在动，就从这些地方开始看，自己标时间。
 
 ## 2. 把两分球写进剪辑清单
 
-新建 `plan.json`，或者接着改上一步生成的那份。**时间看原片的进度条，从录像开头算，单位是秒。** 比如第一段从 12.5 秒开始，第一拍在 13.8 秒碰到球，`hits` 里就填 `13.8`，不用减去开头的 12.5 秒。
+按上面显示的路径新建 `plan.json`，或者接着改上一步生成的那份。**时间看原片的进度条，从录像开头算，单位是秒。** 比如第一段从 12.5 秒开始，第一拍在 13.8 秒碰到球，`hits` 里就填 `13.8`，不用减去开头的 12.5 秒。
 
 ```json
 {
@@ -91,15 +98,18 @@ python "$S/scripts/highlights.py" suggest index.json plan.json --limit 18 --min-
 
 ## 3. 打开选片页，换个顺序看一遍
 
+第一次剪片时，确认 `H` 是空的。用到第二个机位，就在第一条命令末尾加上 `--angle court.mp4`，把文件名换成你的底线录像。
+
 ```sh
-python "$S/scripts/highlights.py" build side.mp4 plan.json "$H" --target 90
+python "$S/scripts/highlights.py" build side.mp4 "$T/plan.json" "$H" --target 90
+python "$S/scripts/workspace.py" "$D"
 ```
 
-用到第二个机位，就在命令末尾加上 `--angle court.mp4`，把文件名换成你的底线录像。输出目录要用新目录或空目录。
+第二条命令会在当天的 `clips/` 和 `frames/` 里分别建个快捷方式，点开就能看片段和封面，不用再存一份。系统不支持时，打开里面的 `highlights.html`，点链接就行。
 
 `--target 90` 表示想剪到 90 秒左右。脚本从清单第一段开始往后取，挑总时长最接近 90 秒的组合。上面只有两分球，剪完就十几秒。想直接拿发抢开场，可以加 `--ids 2,1`。
 
-用浏览器打开输出目录里的 `Pick your clips.html`。页面可以离线用。挪地方时，记得把 `Clips/`、`Previews/`、`Selection.json` 和 `Highlights.mp4` 一起带上。
+用浏览器打开 `highlights/` 里的 `Pick your clips.html`。页面可以离线用。挪地方时，记得把 `Clips/`、`Previews/`、`Selection.json` 和 `Highlights.mp4` 一起带上。
 
 1. 点 **First cut** 看一遍初剪，顺手检查封面，看看有没有把抛球或收拍切掉。
 2. 想让发抢那分打头，就先点 02 旁边的 `+`，再选 01。想在初剪的基础上改，点 **Use first cut**。要重新挑，点 **Clear**。用箭头换顺序，点 **Play picks** 连着看一遍。这里听到的只有球场原声。
@@ -112,11 +122,12 @@ python "$S/scripts/highlights.py" build side.mp4 plan.json "$H" --target 90
 
 比如先放 02，再放 01。选原来的横版，清单里就是 `[2,1]`。选小红书，存下来的就是 `{"ids":[2,1],"platform":"rednote"}`。每段只选一次，清单和片段要配套。
 
-下面两条命令选一条就行。第一条按下载的清单剪，自动配乐。先把 `picks.json` 放到工作目录，或者在命令里填完整路径。第二条直接写编号，只留球场原声。
+剪横版集锦，下面两条命令选一条就行。第一条按下载的清单剪，自动配乐。先把 `picks.json` 放进这次的 `highlights/` 文件夹，或者在命令里填完整路径。第二条直接写编号，只留球场原声。成片在 `videos/` 里，每次导出记得换个文件名。要是清单里选了平台，视频和封面就按第 5 步的示例存到 `social/platform-edits/`。
 
 ```sh
-python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o final.mp4
-python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
+python "$S/scripts/highlights.py" reel "$H" --picks "$H/picks.json" \
+  --music auto -o "$D/videos/final.mp4"
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o "$D/videos/court-only.mp4"
 ```
 
 `build` 和 `reel` 都能配乐。想听清每一下击球声，可以从这几种搭配里挑。
@@ -146,11 +157,13 @@ python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
 `build` 和 `reel` 都能加 `--platform`。命令行里指定了平台，就按这次选的剪。清单和命令里都没选平台，默认就是 `original` 原版横屏。
 
 ```sh
-python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform rednote   --headline "发完外角，下一拍打哪里？" --music auto   --cover cover.jpg -o rednote.mp4
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform rednote \
+  --headline "发完外角，下一拍打哪里？" --music auto \
+  --cover "$D/social/platform-edits/rednote.jpg" -o "$D/social/platform-edits/rednote.mp4"
 ```
 
 - `--headline` 只改第一段画面上的标题。想把字和装饰都去掉，就把它和后面的标题换成 `--no-text`。缺中文字体，可以用 `--font` 指定电脑上的字体文件。
 - 默认能看到原片段的完整画面。人太小，先试试 `--zoom 1.4`。单用 `--focus-x 0.5` 会从正中间裁出铺满屏幕的竖版，两边裁得比较多。记得看看跑动、抛球和切机位时，球和拍头还在不在画面里。
 - 有两个机位的片段，结尾会多留到原片段结束，方便看清落点。只加 `--zoom` 时，这些片段会保留完整画面。想一起放大，还要指定 `--focus-x`。
 - 发球准备动作被剪短了？加上 `--keep-timing` 就能把片段从头留到尾。
-- `--cover cover.jpg` 会截取第一拍触球时的画面当封面。成片和封面都保存在本机，不会自动发布。
+- `--cover` 会截取第一拍触球时的画面当封面。上面的命令把封面和视频一起存到 `social/platform-edits/`，不会自动发布。

@@ -4,11 +4,15 @@
 
 One camera is enough. Use local files and keep the recordings and edit plan outside the skill folder.
 
-In a macOS or Linux terminal, activate your Python environment and open the folder containing `side.mp4`. Set `S` to the location of the installed skill and `H` to a new output folder. Adjust the paths if needed.
+In a macOS or Linux terminal, activate your Python environment and open the folder containing `side.mp4`. Set `S` to the installed skill and replace `20250412` with the recording date or the path to the existing session. Keep the same terminal open. The last command prints the path to your temporary plan. If you already built the picker, go straight to section 4 with the same `D` and `H`.
 
 ```sh
 S="${CODEX_HOME:-$HOME/.codex}/skills/tennis-coach"
-H=highlights-output
+D=20250412
+H="$D/highlights"
+T=$(mktemp -d)
+python "$S/scripts/workspace.py" "$D" --prepare highlights
+printf '%s\n' "$T/plan.json"
 ```
 
 ## 1. Choose candidates
@@ -16,7 +20,8 @@ H=highlights-output
 If the session or review index includes verified shot times, start with this command.
 
 ```sh
-python "$S/scripts/highlights.py" suggest index.json plan.json --limit 18 --min-hits 2 --max-hits 4
+python "$S/scripts/highlights.py" suggest "$D/reports/player/index.json" \
+  "$T/plan.json" --limit 18 --min-hits 2 --max-hits 4
 ```
 
 The draft favors mixed strokes and includes one sequence per rally. It relies on shot labels. It cannot judge swing quality or confirm winners. Inspect each sequence, remove false contacts and re-order the list by editorial preference. With a motion-only index, review the candidate windows and write the plan directly. Do not count feeds as strokes or combine separate rallies as consecutive shots.
@@ -27,7 +32,7 @@ When no other preference is given, aim for two to four consecutive shots by the 
 
 Times in `start`, `end`, `hits` and `poster` are seconds from the start of the primary recording. In `hits`, list the chosen player's racket contacts in chronological order. The following is a complete single-camera example.
 
-Save your edits as `plan.json`. If you have no shot index, adapt the example below to your footage.
+Save your edits at the printed path `$T/plan.json`. If you have no shot index, adapt the example below to your footage.
 
 ```json
 {
@@ -65,12 +70,15 @@ The required clip fields are `number` (a unique positive integer), `start`, `end
 ## 3. Render candidates and the picker
 
 ```sh
-python "$S/scripts/highlights.py" build side.mp4 plan.json "$H" --target 90
+python "$S/scripts/highlights.py" build side.mp4 "$T/plan.json" "$H" --target 90
+python "$S/scripts/workspace.py" "$D"
 ```
 
 Supply `--angle court.mp4` if a clip specifies `angle`. Set `--target` in seconds. The first cut takes clips from the start of the list until the duration is as close as possible to the target. You can also specify an order with `--ids 2,1`. Build in an empty directory. Inspect the exported cut and each poster before presenting the result.
 
-Open `Pick your clips.html` in a browser. Keep it beside `Clips/`, `Previews/`, `Selection.json` and `Highlights.mp4`. The page runs offline. Add clips with `+`, reorder them with the arrows and click **Play picks** to preview them with court sound.
+Open `highlights/Pick your clips.html` in a browser. Keep it beside `Clips/`, `Previews/`, `Selection.json` and `Highlights.mp4`. The page runs offline. Add clips with `+`, reorder them with the arrows and click **Play picks** to preview them with court sound.
+
+The second command makes shortcuts under `clips/` and `frames/` so you can browse those files without copying them. On systems that block directory shortcuts, open `highlights.html` in either folder and follow the link.
 
 Choose **Export style**. **Play picks** and the selection timer use the full, unstyled clips. **First cut** plays the already rendered file. Choosing a different style changes the next export.
 
@@ -81,11 +89,12 @@ For an earlier build, `python "$S/scripts/highlights.py" picker "$H"` adds `Choo
 
 ## 4. Render the user's selection
 
-The first command uses the downloaded `picks.json`. Move the file to your working folder or use its full path. The second command uses clip numbers directly.
+For a landscape reel, save the downloaded `picks.json` beside the picker or substitute its full path. The second command uses clip numbers directly. For a platform edit, save the video and its cover under `social/platform-edits/` as in section 5.
 
 ```sh
-python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o final.mp4
-python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
+python "$S/scripts/highlights.py" reel "$H" --picks "$H/picks.json" \
+  --music auto -o "$D/videos/final.mp4"
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o "$D/videos/court-only.mp4"
 ```
 
 Use the picks with the matching folder. Respect the chosen order even if it differs from the target duration. To change a camera cut or slow-motion window, revise the original plan and build to a new directory retaining the same IDs. Original mode reuses the numbered clips without re-encoding their video. Social edits encode a new MP4 and leave those clips untouched. It also accepts the earlier list-style `Selection.json` paired with 60 fps `Clips/NN.mp4` files and clip-relative `keytimes`.
@@ -105,7 +114,9 @@ Use the name of the destination in a request, or specify `--platform` on `build`
 Try the same two points as a TikTok with a cover and an original soundtrack.
 
 ```sh
-python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform tiktok   --headline "Where does the serve leave space?" --music auto   --cover cover.jpg -o tiktok.mp4
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform tiktok \
+  --headline "Where does the serve leave space?" --music auto \
+  --cover "$D/social/platform-edits/tiktok.jpg" -o "$D/social/platform-edits/tiktok.mp4"
 ```
 
 - **Timing.** The cuts use the marked contacts, including any replays. They keep the intervening footage intact. Clips marked as having a second camera keep their entire tail so the viewer can see the bounce. Check the toss and landing. Use `--keep-timing` to preserve the full clips. The first-cut target considers the edited lengths. An explicit order always includes every pick.

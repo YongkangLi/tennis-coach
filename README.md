@@ -94,6 +94,18 @@ The default is the original 16:9 edit. For social edits, replace `--headline "Si
 
 ## Working with real footage
 
+**One folder per practice.** Codex keeps each session under its recording date, such as `20250412/`. Return to that folder for follow-up edits. Your original recordings stay where they are unless you ask to move them.
+
+| Inside the date folder | What to open |
+| --- | --- |
+| `videos/` | Finished reels and standalone edits |
+| `reports/player/`, `reports/opponent/` | Each player's `Review.html`, supporting clips and progress |
+| `highlights/` | `Pick your clips.html` and the first cut |
+| `clips/`, `frames/` | Shortcuts to rally clips, swing sequences and highlight previews |
+| `social/platform-edits/`, `social/rednote/` | Platform videos and covers, or a RedNote post package |
+
+Only the folders you need appear. Keep the session together when moving it. The [folder helper](skills/tennis-coach/scripts/workspace.py) can recreate missing shortcuts without copying the footage.
+
 - [Recording and camera alignment](skills/tennis-coach/references/timing.md) covers motion detection, local shot logs, synchronized views and trimming.
 - [Highlight plan format and commands](skills/tennis-coach/references/highlights.md) explains contact timing, speed, cropping, alternate angles, selection and music.
 - [Coaching review format](skills/tennis-coach/references/review.md) describes reports, video chapters and player progress.
