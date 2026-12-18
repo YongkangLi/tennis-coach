@@ -1,5 +1,7 @@
 # Tennis Coach for Codex
 
+**English** · [简体中文](docs/zh-CN/README.md) · [Français](docs/fr/README.md) · [Español](docs/es/README.md)
+
 Turn a practice recording into a rally library, an evidence-based coaching review or a highlight reel you can edit in a browser.
 
 **Pick the clips yourself.** Codex can propose consecutive shots, slow down the swings and make a first cut. Open the local picker to preview, filter, add and reorder clips. Export your picks or paste the numbers back into Codex. The final MP4 has chapters in your chosen order.
@@ -20,7 +22,16 @@ Ask Codex to install the [skill folder](skills/tennis-coach) with this prompt.
 
 For manual installation, clone this repository and copy `skills/tennis-coach` into your Codex skills directory. Keep its subdirectories together. Restart Codex to load the skill.
 
-Use Python 3.11 or newer and install FFmpeg and ffprobe on your PATH with H.264 encoding through libx264 and AAC audio. To install the Python dependencies from the repository root, run
+Use Python 3.11 or newer. Install FFmpeg and ffprobe on your `PATH` with support for H.264 encoding through libx264 and AAC audio. If you installed just the skill, ask Codex to set up a Python environment using the skill’s `requirements.txt`.
+
+For the demo, clone the full repository to get the `examples/` folder. Skip this step if you already have a copy.
+
+```sh
+git clone https://github.com/YongkangLi/tennis-coach.git
+cd tennis-coach
+```
+
+From the repository root in a macOS or Linux terminal, create an environment and install the Python dependencies.
 
 ```sh
 python3 -m venv .venv
@@ -48,7 +59,9 @@ From the repository root with the environment activated, run the demo in a new f
 python examples/demo.py demo-output
 ```
 
-Open `demo-output/Picker/Pick your clips.html`. The demo generates simple court diagrams and synthetic hits locally. Choose clips, move them with the arrows, then use **Play picks** to preview the sequence. The picker saves a list of clip numbers. Codex or the command below renders the video.
+Open `demo-output/Picker/Pick your clips.html`. The demo generates simple court diagrams and synthetic hits locally. Add clips with `+`, move them with the arrows and use **Play picks** to preview the sequence. Use **Save picks** to download `picks.json` or **Copy numbers** to paste your selection into Codex.
+
+Ask Codex to render your picks or try this example with clips 03 and 01.
 
 ```sh
 python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
