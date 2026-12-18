@@ -1,41 +1,51 @@
-# Meilleurs moments et montages personnalisés
+# Faire un montage de vos plus beaux points
 
 [English](highlights.md) · [简体中文](highlights.zh-CN.md) · **Français** · [Español](highlights.es.md)
 
-Une seule caméra suffit. Conservez les vidéos et le plan de montage dans un dossier local en dehors de la compétence. Dans un terminal sous macOS ou Linux, activez votre environnement Python et ouvrez le dossier contenant `side.mp4`. Définissez `S` comme le chemin de la compétence installée et `H` comme celui d’un nouveau dossier de sortie. Adaptez les chemins si nécessaire.
+Service extérieur, puis coup droit dans le court ouvert. Si vous ne gardez que le coup droit, on se demande où est passé le relanceur. En remontant jusqu’au lancer de balle, on voit tout de suite comment vous l’avez déporté.
+
+Une seule caméra suffit. Vous allez d’abord choisir où couper chaque échange et placer les ralentis dans `plan.json`. Vous déciderez ensuite dans votre navigateur quels extraits garder et dans quel ordre. Si vous avez déjà le fichier `Pick your clips.html`, passez directement à l’étape 4.
+
+## Avant de commencer
+
+Gardez vos vidéos et votre plan de montage sur votre ordinateur, en dehors du dossier de Tennis Coach. Sous macOS ou Linux, ouvrez un terminal, activez votre environnement Python et placez-vous dans le dossier qui contient `side.mp4`.
+
+Adaptez les deux chemins ci-dessous. `S` désigne le dossier où vous avez installé Tennis Coach et `H` un nouveau dossier pour le montage.
 
 ```sh
 S="${CODEX_HOME:-$HOME/.codex}/skills/tennis-coach"
 H=highlights-output
 ```
 
-## 1. Repérer les extraits à proposer
+## 1. Repérer les points à garder
 
-Si l’index de la séance ou du bilan contient des instants de frappe vérifiés, commencez par cette commande.
+**Vous avez déjà vérifié les frappes dans l’index de la séance ou du bilan ?** Demandez une première sélection de 18 extraits au maximum.
 
 ```sh
 python "$S/scripts/highlights.py" suggest index.json plan.json --limit 18 --min-hits 2 --max-hits 4
 ```
 
-Cette première sélection privilégie les enchaînements qui varient les types de coups et retient une séquence par échange. Le script s’appuie sur les étiquettes attribuées aux frappes. Il ne peut ni juger la qualité du geste ni confirmer qu’un coup est gagnant. Visionnez chaque séquence, écartez les frappes détectées à tort et réorganisez la liste selon le montage souhaité. Si l’index repose uniquement sur la détection de mouvement, examinez les passages repérés et rédigez directement le plan. Ne comptez pas les balles de mise en jeu de l’entraîneur parmi les frappes du joueur. Ne réunissez pas des coups issus d’échanges distincts pour créer un enchaînement.
+Vous obtenez au plus un extrait par échange. La commande `suggest` s’appuie sur les types de coups indiqués dans l’index pour varier les enchaînements. Elle ne sait pas si vous avez bien frappé la balle ni si le coup est gagnant. Revoyez chaque passage et supprimez les frappes repérées à tort.
 
-Sauf préférence particulière, choisissez des extraits qui montrent chacun deux à quatre frappes consécutives du joueur suivi. Laissez assez de temps avant la première frappe pour voir la préparation et après la dernière pour voir le replacement ou la réception au sol. Ouvrez le montage sur un beau coup, variez les déplacements et terminez sur une action dont on voit bien l’issue. Décrivez ce qui est visible à l’écran. Une fois le sélecteur présenté à l’utilisateur, conservez les numéros des extraits.
+**Vous avez seulement la vidéo ou un index des mouvements ?** Repérez à l’image les moments où la balle touche votre cordage, puis créez `plan.json` à partir de l’exemple de l’étape 2.
 
-## 2. Modifier le plan de montage
+Visez **deux à quatre de vos frappes à la suite dans le même échange**. Si vous montez sur un revers et interceptez le passing à la volée, notez le revers et la volée. Au panier, ne comptez pas les balles envoyées par votre prof. Ne raccordez pas deux échanges pour en faire un seul.
 
-Les valeurs de `start`, `end`, `hits` et `poster` sont exprimées en secondes depuis le début de l’enregistrement principal. Dans `hits`, indiquez les instants de contact entre la balle et la raquette du joueur suivi, dans l’ordre chronologique. Voici un exemple complet avec une seule caméra.
+Laissez le temps de voir la préparation, puis le replacement ou la réception au sol après le dernier coup. Ouvrez sur l’un de vos plus beaux points. Variez les déplacements, d’une défense en bout de course à une montée au filet, puis terminez sur un point dont on voit l’issue. Pour les titres, tenez-vous à ce que montre l’image. Si la balle sort du cadre avant le rebond, « Revers long de ligne » suffit.
 
-Enregistrez vos modifications dans `plan.json`. Si vous n’avez pas d’index des frappes, adaptez l’exemple ci-dessous à votre vidéo.
+## 2. Choisir où couper et où ralentir
+
+Ouvrez `plan.json` ou créez-le sur ce modèle. L’exemple fonctionne avec une seule caméra.
 
 ```json
 {
-  "title": "Entraînement en fond de court",
+  "title": "Entraînement au club",
   "clips": [
     {
       "number": 1,
       "title": "Revers en bout de course",
       "category": "Déplacements",
-      "detail": "Deux revers avec un changement de direction.",
+      "detail": "Revers croisé, puis long de ligne.",
       "start": 12.5,
       "end": 19.1,
       "hits": [13.8, 17.6],
@@ -43,7 +53,7 @@ Enregistrez vos modifications dans `plan.json`. Si vous n’avez pas d’index d
     },
     {
       "number": 2,
-      "title": "Service et coup droit",
+      "title": "Service extérieur et coup droit dans le court ouvert",
       "category": "Service",
       "start": 41.1,
       "end": 47.8,
@@ -53,40 +63,87 @@ Enregistrez vos modifications dans `plan.json`. Si vous n’avez pas d’index d
 }
 ```
 
-Les champs obligatoires de chaque extrait sont `number` (un entier strictement positif et unique), `start`, `end` et `hits`. Un extrait peut couvrir jusqu’à 180 secondes. Pour les échanges plus longs, utilisez `trim.py`. Vous pouvez aussi régler les paramètres suivants pour chaque extrait.
+**Relevez tous les temps en secondes depuis le début de la vidéo principale.** Pour l’extrait 2, vous lancez la séquence à 41,1 s, servez à 43 s, frappez le coup droit à 46,2 s et coupez à 47,8 s. Dans le fichier JSON, écrivez les décimales avec un point.
 
-- **Vitesse et durée du ralenti.** Réglez `speed` entre 0,5 et 1 et `window` entre 0 et 5 secondes. Par défaut, la vidéo passe à mi-vitesse pendant 0,48 seconde autour de chaque frappe, avec une transition progressive à l’entrée et à la sortie du ralenti. Réglez `speed` sur `1` pour conserver la vitesse réelle. Si deux ralentis se chevauchent, leurs effets ne se cumulent pas. Le son ralentit avec l’image. Le rendu est en 720p à 60 images par seconde. Le ralenti prolonge l’affichage des images d’origine.
-- **Recadrage.** Indiquez `crop` sous la forme `[width,height,x,y]` en utilisant des nombres pairs de pixels. Gardez dans le cadre le joueur en entier, y compris ses pieds, sa raquette et la balle lors du lancer de service. Sans recadrage, l’image entière tient dans le cadre de sortie.
-- **Changement de caméra.** Pour l’extrait 2, vous pouvez donner à `angle` la valeur `{"start": 55.1, "switch": 46.5}`. Dans cet exemple, l’instant 55,1 s du second enregistrement correspond à l’instant 41,1 s de la vidéo principale. Le montage passe à la seconde caméra à 46,5 s sur la vidéo principale. Les deux caméras doivent avoir filmé toute la séquence.
-- **Reprise sous un autre angle.** Donnez à `angle` la valeur `{"start": 55.1, "replay": true}` pour ajouter à la suite de l’extrait l’intégralité de l’échange à vitesse normale, filmée par la seconde caméra. Dans les deux modes, vous pouvez définir un recadrage distinct en ajoutant `crop` dans `angle`. Le son du court provient toujours de l’enregistrement principal, y compris pendant la reprise. Vérifiez la synchronisation de chaque extrait. Pour inclure d’autres angles, créez des plans distincts ou utilisez l’outil d’analyse à deux vues.
+| Champ | Que faut-il indiquer ? |
+| --- | --- |
+| `number` | Un entier strictement positif, différent pour chaque extrait. Gardez ce numéro même si vous déplacez l’extrait dans le montage. |
+| `start` et `end` | Le début et la fin de l’extrait. Comptez au maximum 180 secondes de vidéo d’origine. Pour un échange plus long, utilisez `trim.py`. |
+| `hits` | Les instants de vos frappes, dans l’ordre, entre le début et la fin de l’extrait. Si vous montez les points de votre partenaire, relevez uniquement ses frappes. |
+| `poster` | L’instant à retenir pour la vignette. Si vous ne le précisez pas, la vignette montre la dernière frappe. |
 
-## 3. Générer les extraits et le sélecteur
+Seuls `number`, `start`, `end` et `hits` sont obligatoires. Vous pouvez affiner les réglages ci-dessous pour chaque extrait. Enregistrez ensuite `plan.json`.
+
+### Ralenti et cadrage
+
+Par défaut, le passage de 0,48 seconde centré sur chaque frappe défile à mi-vitesse. La vidéo ralentit puis reprend sa vitesse progressivement. Le son suit l’image. Deux ralentis qui se chevauchent ne se cumulent pas.
+
+- `speed` règle la vitesse, de 0,5 à 1. Pour voir tout le point à vitesse réelle, choisissez `1`.
+- `window` règle la durée du passage à ralentir, de 0 à 5 secondes.
+- `crop` permet de recadrer l’image. Indiquez `[width,height,x,y]`, soit la largeur, la hauteur et les coordonnées du coin supérieur gauche, en nombres pairs de pixels. Sans ce réglage, vous gardez toute l’image. Au service, vérifiez que l’on voit à la fois vos pieds, le haut de la raquette et la balle au sommet du lancer.
+
+Le MP4 est en 720p à 60 images par seconde. Au ralenti, les images filmées restent plus longtemps à l’écran.
+
+### Avec une deuxième caméra
+
+Prenons le service de l’extrait 2. Vous avez repéré le même début de séquence à 41,1 s sur la vidéo principale et à 55,1 s sur la seconde. Vérifiez que les deux caméras ont filmé l’extrait en entier, puis choisissez l’une des deux valeurs pour `angle`.
+
+| Ce que vous voulez voir | Valeur du champ `angle` |
+| --- | --- |
+| Changer d’angle juste après le coup droit, à 46,5 s sur la vidéo principale | `{"start": 55.1, "switch": 46.5}` |
+| Revoir tout l’extrait à vitesse réelle sous l’autre angle, à la suite du premier passage | `{"start": 55.1, "replay": true}` |
+
+Vous pouvez ajouter le champ `crop` dans `angle` pour recadrer la seconde vue indépendamment de la première. Le son vient toujours de la caméra principale, même quand le point repasse sous l’autre angle. Vérifiez sur chaque extrait que le bruit de la frappe coïncide avec le contact balle-raquette. Si vous avez filmé sous plus de deux angles, préparez plusieurs plans de montage ou utilisez l’outil d’analyse côte à côte.
+
+## 3. Créer les extraits et un premier montage
+
+Vérifiez que le dossier désigné par `H` est vide. S’il n’existe pas, `build` le créera. Si vous avez renseigné `angle` dans au moins un extrait, ajoutez `--angle court.mp4` à la commande.
 
 ```sh
 python "$S/scripts/highlights.py" build side.mp4 plan.json "$H" --target 90
 ```
 
-Ajoutez `--angle court.mp4` si un extrait comporte le champ `angle`. La durée visée avec `--target` est exprimée en secondes. Pour le premier montage, le script part du début de la liste et retient le nombre d’extraits qui permet de s’approcher le plus de cette durée. Vous pouvez aussi imposer un ordre avec `--ids 2,1`. Choisissez un dossier de sortie vide. Vérifiez le montage exporté et chaque vignette avant de présenter le résultat.
+La commande `build` crée tous les extraits. Pour le premier montage, elle les prend dans l’ordre de la liste et s’arrête au plus près de la durée visée avec `--target`, ici 90 secondes. Avec nos deux points, vous obtiendrez environ 16 secondes de vidéo. Envie de commencer par le service ? Ajoutez `--ids 2,1` pour placer le 02 avant le 01.
 
-Ouvrez `Pick your clips.html` dans un navigateur. Conservez ce fichier dans le même dossier que `Clips/`, `Previews/`, `Selection.json` et `Highlights.mp4`. La page fonctionne hors ligne. Ajoutez les extraits avec `+`, changez leur ordre avec les flèches et cliquez sur **Play picks** pour les regarder à la suite avec le son du court.
+## 4. Faire votre sélection dans le navigateur
 
-Cliquez sur **Save picks** pour télécharger `picks.json` ou sur **Copy numbers** pour copier les numéros et les coller dans Codex. Le stockage dans le navigateur est facultatif et peut être indisponible pour les fichiers locaux. Une sélection enregistrée est un simple tableau JSON de numéros entiers sans doublons, par exemple `[2,1]`.
+Ouvrez `Pick your clips.html`. La page fonctionne hors ligne. Laissez-la dans le même dossier que `Clips/`, `Previews/`, `Selection.json` et `Highlights.mp4`.
 
-## 4. Générer le montage à partir de la sélection de l’utilisateur
+1. Regardez le premier montage avec **First cut** et vérifiez les vignettes. Le filtre **Alternates** vous montre les extraits laissés de côté.
+2. Pour partir du premier montage, cliquez sur **Use first cut**. Pour repartir de zéro, choisissez **Clear**.
+3. Ajoutez un extrait avec `+`. Sous **Your picks**, changez l’ordre avec les flèches, puis cliquez sur **Play picks** pour voir ce que donne l’enchaînement avec le son du court.
+4. Cliquez sur **Copy numbers** pour coller les numéros dans Codex ou sur **Save picks** pour télécharger `picks.json`.
 
-La première commande utilise le fichier `picks.json` téléchargé. Placez-le dans votre dossier de travail ou indiquez son chemin complet. La seconde commande utilise directement les numéros des extraits.
+Pensez à sauvegarder votre sélection avant de fermer la page. Selon le navigateur, vos choix ne sont pas toujours mémorisés quand vous ouvrez un fichier local. Le fichier `picks.json` contient simplement les numéros des extraits dans l’ordre, sans doublons. Dans notre exemple, `[2,1]` place le point au service avant les deux revers.
+
+## 5. Exporter le MP4
+
+Utilisez le dossier `H` qui correspond à votre sélection. Vous pouvez donner les numéros à Codex ou lancer vous-même l’une des commandes ci-dessous.
+
+- La première crée `final.mp4` avec votre sélection et une musique originale. Placez le fichier `picks.json` téléchargé dans votre dossier de travail ou indiquez son chemin complet.
+- La seconde crée `court-only.mp4` avec les extraits 02 et 01, dans cet ordre, et le son du court seul.
 
 ```sh
 python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o final.mp4
 python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
 ```
 
-Utilisez la sélection avec le dossier dont elle provient. Respectez l’ordre choisi même si la durée finale diffère de la durée visée. Pour modifier le moment d’un changement de caméra ou la durée d’un ralenti, corrigez le plan d’origine et relancez `build` dans un nouveau dossier en conservant les mêmes numéros. La commande `reel` réutilise les extraits numérotés sans réencoder la vidéo. Elle accepte aussi l’ancien format de `Selection.json` sous forme de liste, avec les fichiers `Clips/NN.mp4` à 60 images par seconde et les repères temporels relatifs au début de chaque extrait.
+La commande `reel` assemble les extraits numérotés sans réencoder la vidéo. Elle respecte votre ordre et garde tous les extraits choisis, même si le montage dépasse les 90 secondes prévues. Donnez un nom différent à chaque nouvel export.
 
-Les commandes `build` et `reel` acceptent trois options pour la musique.
+### Choisir la bande-son
 
-- `--music none` conserve uniquement le son du court. C’est le réglage par défaut.
-- `--music auto` crée une musique instrumentale originale dont les accents rythmiques coïncident avec les frappes vérifiées, y compris lors des reprises.
-- `--music "/path/to/a song.wav"` utilise un morceau de votre choix. Le morceau garde son tempo et passe en boucle ou est raccourci pour s’adapter à la durée du montage. Son volume baisse à chaque impact, qu’un accent de percussion vient souligner. Vérifiez que l’utilisateur dispose des droits nécessaires sur le morceau.
+Les mêmes options s’appliquent à `build` et à `reel`.
 
-Réglez `--volume` entre 0 et 4. La valeur par défaut est 1. Écoutez le mixage autour de la première et de la dernière frappe ainsi qu’à chaque changement de caméra. Vérifiez que le son et l’image se terminent ensemble et que les chapitres correspondent à la sélection.
+| Option | Ce que vous entendrez |
+| --- | --- |
+| `--music none` | Le son du court seul. C’est le réglage par défaut. |
+| `--music auto` | Une musique instrumentale originale dont les temps forts tombent sur les frappes vérifiées, même quand vous revoyez le point sous un autre angle. |
+| `--music "/path/to/a song.wav"` | Votre morceau au tempo d’origine, raccourci ou passé en boucle selon la durée du montage. À chaque frappe, le volume baisse et une percussion souligne l’impact. Choisissez un morceau que vous avez le droit d’utiliser. |
+
+Réglez le volume de la musique avec `--volume`, de 0 à 4 (1 par défaut). Écoutez la première et la dernière frappe ainsi que les changements de caméra. Vérifiez que les chapitres suivent votre sélection et que le son et l’image se terminent ensemble.
+
+### Retoucher le montage
+
+Pour changer l’ordre ou la musique, relancez simplement `reel`. Pour décaler un changement de caméra ou prolonger un ralenti, modifiez `plan.json` et relancez `build` dans un nouveau dossier. Conservez les numéros des extraits pour pouvoir réutiliser votre sélection.
+
+Pour vos anciens montages, `reel` accepte aussi les fichiers `Selection.json` sous forme de liste si les extraits `Clips/NN.mp4` sont à 60 images par seconde et que les repères `keytimes` sont comptés depuis le début de chaque extrait.

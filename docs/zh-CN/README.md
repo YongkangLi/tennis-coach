@@ -1,37 +1,57 @@
-# Tennis Coach · Codex 网球教练
+# Tennis Coach｜用 Codex 复盘比赛、剪网球集锦
 
 [English](../../README.md) · **简体中文** · [Français](../fr/README.md) · [Español](../es/README.md)
 
-把训练录像整理成按回合检索的视频库，结合画面复盘球技，或在浏览器里挑选精彩片段，剪成个人集锦。
+打完球，想再看一眼那记反手直线。打开录像一看，一个多小时，哪还记得那球是第几局打的？装好 [Tennis Coach](../../skills/tennis-coach)，就能这么问 Codex。
 
-**由你决定哪些球入选。** Codex 可以找出同一回合内的连续击球，给挥拍动作加上慢镜头，再剪出一个初版。打开本地选片页面，就能预览、筛选、添加片段并调整顺序。导出选片清单，或把片段编号粘贴给 Codex。最终的 MP4 会按你选定的顺序划分章节。
+> $tennis-coach 帮我把 practice.mp4 按回合剪开，捡球、换边的空当都去掉。我穿蓝衣服，跟对面拉了几拍反手斜线，突然变了个直线。帮我找找是哪一分，前面那几拍也留着。
 
-| 想做什么 | 你会得到什么 |
-| --- | --- |
-| 剪辑训练录像 | 带编号和时间戳的回合片段，可搜索的本地播放器，还能选择连续播放 |
-| 复盘自己或对手的表现 | 逐帧画面、技术点评、各项击球技术的非正式评级和训练建议 |
-| 结合多个机位 | 同步对照画面、回合中途切换视角，或用另一机位原速回放 |
-| 制作精彩集锦 | 独立的慢动作 MP4 片段、封面图、初剪版和离线选片页面 |
-| 为集锦配乐 | 可只保留球场原声，也可生成节奏与击球同步的原创纯音乐，或混入本地音乐并突出击球声 |
+剪出来的每个回合都有编号，也标明了在原片里从几分几秒开始。打开本地回放页，可以按编号或时间找，也可以把所有回合连起来看。
 
-## 安装
+## 球友们常聊的几个问题
 
-将下面的提示词发给 Codex，安装 [tennis-coach 技能](../../skills/tennis-coach)。
+把文件名换成自己的，再告诉 Codex 场上哪个人是你，就可以照着问了。
 
-> 请用 $skill-installer 从 https://github.com/YongkangLi/tennis-coach/tree/main/skills/tennis-coach 安装 tennis-coach 技能。
+**正手老被球顶住，问题出在哪儿？**
 
-如需手动安装，请先克隆本仓库，再把整个 `skills/tennis-coach` 文件夹复制到 Codex 的技能目录，保留所有子目录及其结构。安装后重启 Codex 以加载技能。
+> $tennis-coach 我是 practice.mp4 里穿蓝衣服的。帮我找两段打正手的录像，来球落点差不多，一次我站稳了打得很舒服，另一次却被球挤住了。把这两段剪出来，逐帧比比我最后几步是怎么调的。这个毛病怎么改？教我两个下次打球就能练的动作。
 
-请使用 Python 3.11 或更高版本。安装 FFmpeg 和 ffprobe，确保能通过 `PATH` 调用它们。FFmpeg 需支持用 libx264 编码 H.264 视频和用 AAC 编码音频。如果只安装了技能，可以让 Codex 根据技能目录中的 `requirements.txt` 配置 Python 环境。
+**下次再碰上这个对手，发球往哪儿发？**
 
-演示需要完整仓库里的 `examples/` 目录。请先克隆仓库，如果已有完整副本，可跳过这一步。
+> $tennis-coach practice.mp4 里我穿蓝衣服。我发到对手反手位的时候，他爱回斜线还是直线？换成正手位呢？再帮我看看相持时他怎么选线路。热身对拉的那段单算。挑几分给我看，下次交手我想试试换个发球落点。
+
+也可以让 Codex 把关键动作拆成连续几帧，给正手、反手、发球分项打分。光看训练录像，评分和水平估计都只能作参考。想摸清对手的套路，还得多看几次他碰到类似的来球会怎么打。
+
+**想剪个集锦发给球友？**
+
+> $tennis-coach 我是穿蓝衣服的，side.mp4 是从场边拍的，baseline.mp4 是同一场球从底线后面拍的。帮我挑几分，每分至少有两拍是我打的。多留点跑动救球、回位再进攻的镜头，挥拍顺的地方放慢一点。先剪个一分半钟的版本，再给我个页面自己挑。
+
+每段都有封面和单独的 MP4。打开选片页，按类别筛一遍，边看边挑，排好顺序后把编号发给 Codex 就行。
+
+> $tennis-coach 就留 04、02、09，按这个顺序剪。最后那分打完，再从底线机位原速放一遍。配一段原创音乐，重拍尽量卡在击球声上，球场原声也留着。
+
+两个角度的画面可以并排同步播放，也可以在回合中途切换。成片里每段都有章节，想回看哪一分就跳到哪一分。要自己调慢动作、切机位、换配乐，可以跟着[中文集锦教程](../../skills/tennis-coach/references/highlights.zh-CN.md)试一遍。
+
+## 装到 Codex 里
+
+把这句话发给 Codex，装好后重启 Codex。
+
+> 请用 $skill-installer 安装这个技能 https://github.com/YongkangLi/tennis-coach/tree/main/skills/tennis-coach
+
+也可以手动安装。下载完整仓库，把 `skills/tennis-coach` 整个文件夹连同子目录一起复制到 Codex 的技能目录，然后重启 Codex。
+
+处理录像需要 Python 3.11 或更高版本。把 FFmpeg 和 ffprobe 加到 `PATH`，确保 FFmpeg 支持 H.264 视频编码（libx264）和 AAC 音频编码。告诉 Codex 用哪个 Python 环境，让它按技能目录里的 `requirements.txt` 安装依赖就行。只有用到 MediaPipe 做姿态分析时，才需要另外下载模型。
+
+## 手头没录像？先试试选片
+
+演示里有三个模拟回合，球场画面和击球声都在本地生成。单独安装技能时不带 `examples/`，所以要先下载完整仓库。如果已经下载过，直接进入仓库根目录就行。
 
 ```sh
 git clone https://github.com/YongkangLi/tennis-coach.git
 cd tennis-coach
 ```
 
-在 macOS 或 Linux 终端中，进入克隆好的仓库根目录，运行以下命令创建虚拟环境并安装 Python 依赖。
+在 macOS 或 Linux 终端里，先建个虚拟环境，装好依赖。
 
 ```sh
 python3 -m venv .venv
@@ -39,49 +59,36 @@ python3 -m venv .venv
 python -m pip install -r skills/tennis-coach/requirements.txt
 ```
 
-如有需要，告诉 Codex 使用哪个 Python 环境。可选的 MediaPipe 姿态分析需要单独下载模型。默认的画面分析流程无需该模型。
-
-## 提示词示例
-
-> $tennis-coach 请复盘 practice.mp4 里穿蓝衣服的球员。找出一拍重心稳定的正手和一拍仓促出手的正手，对比两个动作。给我两项针对性练习，并剪出能反复观看的片段。
-
-> $tennis-coach 请对比对手接发球和相持时的表现。把热身练习和自由对抗分开分析，指出下次交手时有哪些规律值得进一步验证。
-
-> $tennis-coach 请结合 side.mp4 和 baseline.mp4 两个机位的录像，找出同一回合里我至少击球两次的片段，优先选脚步漂亮或收拍干净利落的。先剪一版 90 秒的集锦，再生成一个交互式选片页面。
-
-> $tennis-coach 请按 04、02、09 的顺序把我选的片段剪成集锦。最后一个回合再用第二个机位回放一次，配上节奏与击球同步的原创音乐。
-
-## 没有录像也能试用选片页面
-
-激活 Python 虚拟环境后，在仓库根目录运行以下命令，将演示文件写入新目录 `demo-output`。
+用下面这条命令生成演示文件。`demo-output` 要用一个还不存在的目录名。
 
 ```sh
 python examples/demo.py demo-output
 ```
 
-用浏览器打开 `demo-output/Picker/Pick your clips.html`。演示中的简易球场示意图和模拟击球声都在本地生成。点击 `+` 添加片段，用箭头调整顺序，再点击 **Play picks**（播放已选片段）依次预览。点击 **Save picks**（保存选择）下载 `picks.json`，或点击 **Copy numbers**（复制编号）后把编号粘贴给 Codex。
+用浏览器打开 `demo-output/Picker/Pick your clips.html`，试着剪一版看看。
 
-可以让 Codex 按你的选片清单生成视频，也可以运行以下示例命令，依次剪入 03 和 01 号片段。
+1. 点片段旁边的 `+`，先选 03，再选 01。想换个开头，就用箭头调一下顺序。
+2. 点 **Play picks** 连起来看一遍。这里听到的是球场原声，配乐要等导出时才加进去。
+3. 点 **Copy numbers** 把编号复制给 Codex，或点 **Save picks** 下载选片清单 `picks.json`。
+
+也可以自己跑下面的命令，把 03 和 01 剪在一起，自动配乐，导出到 `demo-output/final.mp4`。
 
 ```sh
 python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
   --ids 03,01 --music auto -o demo-output/final.mp4
 ```
 
-要使用导出的清单，请将 `--ids 03,01` 换成 `--picks /path/to/picks.json`，并填入清单的实际路径。每次剪辑请使用新的输出文件名。预览时会依次播放各片段，只能听到球场原声。渲染成片时才会混入配乐。
+想按刚才选的顺序剪，就把 `--ids 03,01` 换成 `--picks /path/to/picks.json`，填上清单的实际路径。再导出一版时，记得换个文件名。
 
-## 使用自己的录像
+## 用自己的录像时
 
-- [录像与多机位同步（英文）](../../skills/tennis-coach/references/timing.md) 介绍运动检测、本地击球记录、多机位同步和裁剪片段的方法。
-- [集锦剪辑方案与命令](../../skills/tennis-coach/references/highlights.zh-CN.md) 介绍如何标注触球时刻、调节播放速度、裁剪画面、切换视角、选片和配乐。
-- [技术复盘格式（英文）](../../skills/tennis-coach/references/review.md) 介绍复盘报告、视频章节和球员进步记录。
+- **怎么把慢动作卡在击球那一下？** 靠运动检测只能大致找到打球的片段。要给动作打分或让配乐卡准节奏，还得对照画面，确认球拍碰到球的那一刻。可以导入格式兼容的击球记录，也可以手动标记。详见[录像剪辑和多机位同步（英文）](../../skills/tennis-coach/references/timing.md)。
+- **想看看这段时间练得怎么样？** 把几次条件相近的训练放在一起比。怎么整理复盘报告、设置视频章节和记录进步，见[训练复盘指南（英文）](../../skills/tennis-coach/references/review.md)。
 
-运动检测只能找出可能出现击球的时间段。请先查看实际挥拍画面，再给技术打分或对齐配乐节拍。触球时刻可以从格式兼容的击球记录中读取，也可以对照录像手动标注。根据训练录像估算的水平仅供参考。分析对手的习惯时，还要考虑录像样本、来球情况和训练形式。
-
-处理脚本和 HTML 播放器都在本地运行。请确保你有权使用所选的录像和音乐，并将录像、生成的复盘报告和比赛链接保存在仓库之外。本项目不含录像、登录凭据或模型权重。
+剪辑脚本和回放页面都在本地运行。只用你有权使用的录像和音乐。自己的录像、复盘报告和比赛链接请放在仓库之外。仓库里不含录像、账号凭据或模型权重。
 
 ## 测试与许可
 
-运行 `python -m unittest discover -s tests -v` 即可使用临时生成的模拟音视频进行测试。
+在仓库根目录运行 `python -m unittest discover -s tests -v` 即可测试。测试用的音视频会临时生成。
 
-本项目新增的代码采用 [MIT 许可证（英文）](../../LICENSE)。随附的三个社区组件各自保留原有的许可证文件和声明。详情见[致谢与可选模型说明（英文）](../../skills/tennis-coach/references/sources.md)。本技能由社区独立开发。
+Tennis Coach 是社区独立开发的 Codex 技能。新增代码采用 [MIT 许可证](../../LICENSE)，随附的三个社区项目各自保留原有的许可证和声明。详见[项目来源和可选模型说明（英文）](../../skills/tennis-coach/references/sources.md)。

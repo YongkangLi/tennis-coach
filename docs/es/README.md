@@ -2,36 +2,58 @@
 
 [English](../../README.md) · [简体中文](../zh-CN/README.md) · [Français](../fr/README.md) · **Español**
 
-Convierte la grabación de un entrenamiento en una colección de peloteos, un análisis técnico con ejemplos en vídeo o un resumen de tus mejores jugadas que puedes editar en el navegador.
+En el calentamiento metes diez derechas cruzadas seguidas. En cuanto jugáis puntos, llegas tarde a la segunda. Si has grabado el entreno, puedes pedirle a Codex que te ayude a ver qué cambia.
 
-**Tú eliges los clips.** Codex puede proponerte secuencias de golpes consecutivos, mostrar los movimientos a cámara lenta y preparar un primer montaje. Abre el selector local para ver, filtrar, añadir y ordenar los clips. Exporta tu selección o pega los números en Codex. El MP4 final incluye capítulos en el orden que elijas.
+> $tennis-coach Soy el de azul en practice.mp4. Compara una derecha que pegue bien plantado en el calentamiento con otra en la que vaya con prisas durante un punto. ¿Cuándo empiezo a preparar el golpe en cada una? Déjame los dos vídeos y un par de ejercicios para el próximo día.
 
-| Tarea | Qué obtienes |
-| --- | --- |
-| Recortar un entrenamiento | Peloteos numerados con marcas de tiempo, un visor local con buscador y la opción de reproducir los clips seguidos |
-| Analizar a un jugador o a su rival | Secuencias de fotogramas, observaciones técnicas, una valoración orientativa de cada tipo de golpe y ejercicios |
-| Combinar cámaras | Vistas sincronizadas para analizar la técnica, un cambio de ángulo en pleno peloteo o una repetición a velocidad normal |
-| Preparar un resumen | Clips MP4 individuales a cámara lenta, imágenes de portada, un primer montaje y un selector que funciona sin conexión |
-| Elegir el sonido | Solo el sonido de la pista, música instrumental original sincronizada con los golpes o una pista de música local que baja de volumen en cada impacto |
+Puedes estudiar el gesto fotograma a fotograma o volver al peloteo para ver qué bola te venía. Si hay suficientes ejemplos, Codex puede darte una valoración técnica orientativa de cada golpe.
 
-## Instalación
+## Qué más puedes pedirle a Codex
 
-Pide a Codex que instale la [carpeta de la habilidad](../../skills/tennis-coach) con este mensaje.
+### Ver los puntos seguidos
+
+> $tennis-coach En practice.mp4 quita los ratos que pasamos recogiendo bolas. Deja el saque entero, desde que empiezo a botar la pelota. Quiero ver todos los puntos seguidos y también por separado.
+
+En el visor del navegador puedes buscar cada peloteo por su número y ver en qué momento empieza en la grabación original.
+
+### Estudiar a tu rival
+
+> $tennis-coach En practice.mp4 soy el de azul. Cuando le saco al revés a mi rival, ¿suele restar cruzado o paralelo? ¿Y qué hace con el revés cuando ya estamos peloteando? Mira por separado el calentamiento, los ejercicios y los puntos que jugamos sin consignas. Enséñame ejemplos y dime qué probarías en el próximo partido.
+
+Ten en cuenta cuántos restos has visto, qué estabais entrenando y qué bolas recibió tu rival. A lo mejor restó tantas veces cruzado porque ese día solo le sacaste abierto.
+
+### Montar un resumen con tus mejores puntos
+
+> $tennis-coach Grabé el mismo partido con dos cámaras, una en el lateral (side.mp4) y otra detrás de la línea de fondo (baseline.mp4). Soy el de azul. Busca puntos en los que pegue al menos dos bolas, sobre todo si llego a una bola corta y cierro el punto en la red. Monta unos 90 segundos y déjame elegir los clips.
+
+Para el resumen basta una cámara. Con dos puedes ver el mismo golpe desde ambos ángulos a la vez, cambiar de plano en mitad del punto o repetirlo entero a velocidad normal.
+
+De cada jugada tendrás un MP4 a cámara lenta y una miniatura. El selector se abre en el navegador y funciona sin conexión. Ahí puedes ver los clips, filtrarlos y ordenarlos. Guarda tu selección o pega los números en Codex.
+
+> $tennis-coach Me quedo con el 04, el 02 y el 09, en ese orden. Repite el último desde el fondo a velocidad normal. Ponle música instrumental original al ritmo de los golpes.
+
+El MP4 final lleva un capítulo por clip. También puedes dejar solo el sonido de la pista o elegir una canción de tu ordenador. En ese caso, la música baja de volumen con cada golpe.
+
+## Cómo instalar Tennis Coach
+
+Copia este mensaje en Codex para instalar [Tennis Coach](../../skills/tennis-coach).
 
 > Usa $skill-installer para instalar tennis-coach desde https://github.com/YongkangLi/tennis-coach/tree/main/skills/tennis-coach
 
-Si prefieres instalarla a mano, clona este repositorio y copia `skills/tennis-coach` en el directorio de habilidades de Codex. Conserva la estructura de las subcarpetas. Reinicia Codex para que cargue la habilidad.
+Si prefieres hacerlo a mano, clona el repositorio y copia `skills/tennis-coach` con todas sus subcarpetas en la carpeta de habilidades de Codex. Reinicia Codex al terminar.
 
-Usa Python 3.11 o posterior. Instala FFmpeg y ffprobe y comprueba que estén en tu `PATH`. FFmpeg debe poder codificar vídeo H.264 con libx264 y audio AAC. Si instalaste solo la habilidad, pide a Codex que prepare un entorno de Python con el archivo `requirements.txt` de la habilidad.
+Necesitas Python 3.11 o posterior y los programas FFmpeg y ffprobe en tu `PATH`. FFmpeg debe poder codificar vídeo H.264 con libx264 y audio AAC. Si solo has instalado Tennis Coach, pide a Codex que prepare un entorno de Python con el archivo `requirements.txt` de la propia carpeta.
 
-Para probar la demo necesitas la carpeta `examples/` del repositorio completo. Si ya tienes una copia, omite este paso.
+### Cómo preparar la prueba
+
+La prueba usa la carpeta `examples/` del repositorio completo. Si ya lo tienes, sáltate este paso.
 
 ```sh
 git clone https://github.com/YongkangLi/tennis-coach.git
 cd tennis-coach
 ```
 
-Para crear el entorno e instalar las dependencias de Python, abre una terminal de macOS o Linux en la raíz del repositorio y ejecuta estos comandos.
+En macOS o Linux, abre una terminal en la raíz del repositorio. Crea el entorno de Python e instala las dependencias.
 
 ```sh
 python3 -m venv .venv
@@ -39,49 +61,42 @@ python3 -m venv .venv
 python -m pip install -r skills/tennis-coach/requirements.txt
 ```
 
-Si hace falta, indica a Codex qué entorno de Python debe usar. El análisis de postura con MediaPipe es opcional y requiere un modelo aparte. El análisis visual predeterminado funciona sin él.
+Indica a Codex qué entorno usar si hace falta. El análisis visual funciona sin MediaPipe. La estimación de postura con MediaPipe es opcional y requiere un modelo aparte.
 
-## Ejemplos de mensajes para Codex
+## Prueba a montar dos puntos
 
-> $tennis-coach Analiza al jugador de azul en practice.mp4. Compara una derecha ejecutada en equilibrio con otra en la que se precipita. Dame dos ejercicios y clips que pueda volver a ver.
-
-> $tennis-coach Compara las devoluciones de saque de mi rival con sus golpes durante los peloteos. Separa los ejercicios de calentamiento de los puntos de juego libre. Muéstrame qué patrones de juego conviene poner a prueba la próxima vez.
-
-> $tennis-coach Usa side.mp4 y baseline.mp4. Busca peloteos en los que dé al menos dos golpes, sobre todo si me desplazo bien o termino el punto con un golpe limpio. Prepara un primer montaje de 90 segundos y un selector interactivo.
-
-> $tennis-coach Genera un vídeo con los clips 04, 02 y 09, en ese orden. Repite el último peloteo desde la segunda cámara y añade música original sincronizada con los golpes.
-
-## Prueba el selector sin grabaciones
-
-Con el entorno de Python activado, ejecuta el siguiente comando desde la raíz del repositorio para crear la demo en una carpeta nueva.
+Con el entorno activo, ejecuta este comando desde la raíz del repositorio. Creará en tu equipo tres peloteos con dibujos de la pista y sonidos simulados. La carpeta `demo-output` debe ser nueva.
 
 ```sh
 python examples/demo.py demo-output
 ```
 
-Abre `demo-output/Picker/Pick your clips.html`. La demo genera en tu equipo esquemas sencillos de la pista y sonidos de golpes simulados. Añade clips con `+`, ordénalos con las flechas y pulsa **Play picks** para ver la secuencia. Pulsa **Save picks** para descargar `picks.json` o **Copy numbers** para copiar los números y pegarlos en Codex.
+1. Abre `demo-output/Picker/Pick your clips.html`. Pulsa **First cut** para ver el montaje inicial.
+2. Añade el 01 y el 03 con `+`. Usa las flechas para poner el 03 primero.
+3. Pulsa **Play picks** para verlos seguidos. Aquí solo oirás el sonido de la pista. La música se añade al generar el MP4.
+4. Pulsa **Copy numbers** para pegar los números en Codex o **Save picks** para descargar `picks.json`.
 
-Pide a Codex que genere el vídeo con tu selección o prueba este ejemplo con los clips 03 y 01.
+Pídele a Codex que monte el vídeo o une el 03 y el 01 en la terminal.
 
 ```sh
 python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
   --ids 03,01 --music auto -o demo-output/final.mp4
 ```
 
-Sustituye `--ids 03,01` por `--picks /path/to/picks.json` para usar la selección exportada. Elige un nombre de archivo distinto para cada montaje. Durante la vista previa oirás el sonido de la pista de cada clip. La música se mezcla al generar el vídeo.
+Para usar tu selección, sustituye `--ids 03,01` por `--picks /path/to/picks.json` con la ruta del archivo que acabas de descargar. Dale un nombre distinto a cada MP4 que exportes.
 
-## Cómo trabajar con tus grabaciones
+## Cuando uses tus propias grabaciones
 
-- La [guía de grabación y sincronización de cámaras](../../skills/tennis-coach/references/timing.md) (en inglés) explica la detección de movimiento, los registros locales de golpes, la sincronización de vistas y los recortes.
-- La [guía para crear un resumen de tus mejores jugadas](../../skills/tennis-coach/references/highlights.es.md) detalla el formato del plan de montaje y los comandos para marcar los impactos, ajustar la velocidad y el encuadre, combinar ángulos, seleccionar clips y añadir música.
-- La [guía de análisis técnico](../../skills/tennis-coach/references/review.md) (en inglés) describe los informes, los capítulos de vídeo y el seguimiento del progreso de cada jugador.
+La detección de movimiento da pistas sobre dónde buscar los peloteos. Antes de valorar un golpe o cuadrarlo con la música, comprueba en el vídeo cuándo toca tu raqueta la pelota. Puedes partir de un registro de golpes compatible o marcar los impactos a mano. Un entrenamiento solo da una idea aproximada de tu nivel.
 
-La detección de movimiento señala tramos que podrían contener golpes. Revisa las imágenes para comprobar los golpes antes de valorarlos o sincronizar la música. Usa un registro de golpes compatible o marca en el vídeo los instantes de contacto entre la raqueta y la pelota. La estimación del nivel a partir de un entrenamiento es orientativa. Los patrones que observes en tu rival dependerán de la muestra, de las pelotas que reciba y del tipo de entrenamiento.
+- [Cómo recortar los peloteos y sincronizar las cámaras](../../skills/tennis-coach/references/timing.md) (en inglés). Incluye la detección de movimiento y el uso de registros de golpes guardados en tu equipo.
+- [Cómo montar tus mejores puntos](../../skills/tennis-coach/references/highlights.es.md). Aprende a marcar los golpes, ajustar el encuadre y la cámara lenta, cambiar de plano y añadir música a tu selección.
+- [Cómo revisar tu técnica](../../skills/tennis-coach/references/review.md) (en inglés). Explica los informes, los capítulos de vídeo y cómo seguir la evolución de cada jugador.
 
-Los scripts de procesamiento y los visores HTML funcionan en tu equipo. Usa grabaciones y música que tengas permiso para utilizar. Guarda las grabaciones, los análisis generados y los enlaces a partidos fuera del repositorio. El software no incluye grabaciones, credenciales ni pesos de modelos.
+Los scripts y los visores HTML funcionan en tu equipo. Usa solo vídeos y música que tengas permiso para utilizar. Guarda las grabaciones, los informes y los enlaces a partidos fuera del repositorio. El proyecto no incluye grabaciones, credenciales ni pesos de modelos.
 
 ## Pruebas y licencia
 
-Ejecuta `python -m unittest discover -s tests -v` para realizar las pruebas con archivos multimedia sintéticos temporales.
+Para ejecutar las pruebas, usa `python -m unittest discover -s tests -v`. El programa genera sus propios archivos temporales de audio y vídeo.
 
-El código nuevo se distribuye bajo la [licencia MIT](../../LICENSE). Los tres componentes de la comunidad incluidos conservan sus propios archivos de licencia y avisos. Consulta los [créditos y detalles del modelo opcional](../../skills/tennis-coach/references/sources.md) (en inglés). Esta habilidad es un proyecto independiente de la comunidad.
+Tennis Coach es un proyecto independiente de la comunidad. El código nuevo se distribuye bajo la [licencia MIT](../../LICENSE). Los tres componentes de terceros conservan sus propios archivos de licencia y avisos. Consulta los [créditos y detalles del modelo opcional](../../skills/tennis-coach/references/sources.md) (en inglés).
