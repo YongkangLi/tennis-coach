@@ -1,0 +1,74 @@
+# Tennis Coach for Codex
+
+Turn a practice recording into a rally library, an evidence-based coaching review or a highlight reel you can edit in a browser.
+
+**Pick the clips yourself.** Codex can propose consecutive shots, slow down the swings and make a first cut. Open the local picker to preview, filter, add and reorder clips. Export your picks or paste the numbers back into Codex. The final MP4 has chapters in your chosen order.
+
+| Task | What you get |
+| --- | --- |
+| Trim a practice session | Numbered rally clips, timestamps, a searchable local viewer and optional continuous playback |
+| Review a player or opponent | Frame sequences, coaching observations, informal stroke grades and drills |
+| Combine cameras | Synchronized coaching panels, a mid-rally camera switch or a real-time replay |
+| Build highlights | Individual slow-motion MP4s, poster frames, a first cut and an offline picker |
+| Score the reel | Court sound alone, an original instrumental timed to contacts or a local music track mixed under the impacts |
+
+## Install
+
+Ask Codex to install the [skill folder](skills/tennis-coach) with this prompt.
+
+> Use $skill-installer to install tennis-coach from https://github.com/YongkangLi/tennis-coach/tree/main/skills/tennis-coach
+
+For manual installation, clone this repository and copy `skills/tennis-coach` into your Codex skills directory. Keep its subdirectories together. Restart Codex to load the skill.
+
+Use Python 3.11 or newer and install FFmpeg and ffprobe on your PATH with H.264 encoding through libx264 and AAC audio. To install the Python dependencies from the repository root, run
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r skills/tennis-coach/requirements.txt
+```
+
+Tell Codex which Python environment to use if needed. Optional MediaPipe pose analysis requires a separate model. The default visual workflow works without it.
+
+## Example prompts
+
+> $tennis-coach Review the player in blue in practice.mp4. Compare a balanced forehand with a rushed one. Give me two drills and clips I can replay.
+
+> $tennis-coach Compare my opponent's returns and rally shots. Separate warm-up drills from open play. Show which patterns are worth testing next time.
+
+> $tennis-coach Use side.mp4 and baseline.mp4. Find rallies with at least two of my shots, especially good movement or a clean finish. Make a 90-second first cut and an interactive picker.
+
+> $tennis-coach Render my picks 04, 02, 09 in that order. Replay the last rally from the second camera and add original music synchronized with the shots.
+
+## Try the picker without a recording
+
+From the repository root with the environment activated, run the demo in a new folder.
+
+```sh
+python examples/demo.py demo-output
+```
+
+Open `demo-output/Picker/Pick your clips.html`. The demo generates simple court diagrams and synthetic hits locally. Choose clips, move them with the arrows, then use **Play picks** to preview the sequence. The picker saves a list of clip numbers. Codex or the command below renders the video.
+
+```sh
+python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
+  --ids 03,01 --music auto -o demo-output/final.mp4
+```
+
+Replace `--ids 03,01` with `--picks /path/to/picks.json` to use an exported selection. Pick a new output filename for every edit. The preview queue plays the individual clips with court sound. Soundtrack mixing happens during rendering.
+
+## Working with real footage
+
+- [Recording and camera alignment](skills/tennis-coach/references/timing.md) covers motion detection, local shot logs, synchronized views and trimming.
+- [Highlight plan format and commands](skills/tennis-coach/references/highlights.md) explains contact timing, speed, cropping, alternate angles, selection and music.
+- [Coaching review format](skills/tennis-coach/references/review.md) describes reports, video chapters and player progress.
+
+Motion detection finds candidate intervals. Check actual swings before scoring or timing music. Use a compatible shot log or mark contact times from video. A practice-based level estimate is informal. Opponent patterns depend on the sample, incoming shots and type of practice.
+
+The processing scripts and HTML viewers work locally. Use authorized footage and music. Keep recordings, generated reviews and match links outside the repository. The software includes no recordings, credentials or model weights.
+
+## Test and license
+
+Run `python -m unittest discover -s tests -v` to test on temporary synthetic media.
+
+The new code is [MIT licensed](LICENSE). The three bundled community components retain their own license files and notices. See [credits and optional model details](skills/tennis-coach/references/sources.md). This is an independent community skill.

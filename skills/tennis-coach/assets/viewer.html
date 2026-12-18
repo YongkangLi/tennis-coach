@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Tennis • Practice review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#123d39;background:#f5f6f0;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--deep:#073936;--lime:#def77b;--line:#ccd9cf;--sub:#48645e}
+a{color:inherit;text-underline-offset:3px}main,header>div{width:min(1180px,92%);margin:auto}
+header{background:var(--deep);color:white}header>div,.flex,nav{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+header>div{min-height:66px;justify-content:space-between;padding:11px 0}nav{gap:21px;font-size:14px}nav a{text-decoration:none}nav a:hover{color:var(--lime)}.logo{font-weight:720;font-size:19px;letter-spacing:-.4px;display:flex;gap:10px;align-items:center}.logo svg{width:28px}
+h1,h2,h3,p{margin:0}h1{letter-spacing:-.052em;font-size:clamp(34px,4.2vw,55px);line-height:1.06;margin:12px 0 15px;max-width:980px}h2{letter-spacing:-.042em;font-size:32px;line-height:1.16;margin:7px 0 16px}h3{letter-spacing:-.015em;font-size:20px;line-height:1.25}p{color:var(--sub);margin:.5em 0;max-width:90ch}.lead{font-size:19px;max-width:78ch}
+.over{font-size:12px;text-transform:uppercase;letter-spacing:.105em;font-weight:750;color:#2a6d5b}
+section{padding:38px 0;border-bottom:1px solid var(--line)}.feature{background:#073430;border-radius:17px;padding:14px;color:white;margin-top:25px}
+video{display:block;width:100%;background:#052625;border-radius:9px;max-height:68vh}#film{aspect-ratio:2}#player{aspect-ratio:16/9}
+button,select,input{appearance:auto;font:inherit;font-size:14px;border-radius:9px;padding:9px 14px;color:inherit;border:1px solid var(--line);background:white;cursor:pointer;line-height:1.3}
+button:hover,select:hover{border-color:#59837e}button:focus-visible,a:focus-visible{outline:3px solid #e98848;outline-offset:2px}button[aria-pressed=true],button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.feature button{color:white;background:transparent;border-color:#4e736e}.feature button[aria-pressed=true]{background:var(--lime);color:var(--deep)}.feature button:hover{border-color:var(--lime)}.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}#choices{padding:2px 0 12px}#chapters{padding:12px 0 0}#chapters button{padding:6px 10px;font-size:13px}#open{margin-left:auto;font-size:14px;padding:5px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.panel,.drill{border:1px solid var(--line);background:#fff;border-radius:16px;padding:25px}.level{background:var(--deep);color:#fff;border-color:var(--deep)}.level p{color:#cce1db}.level .over{color:var(--lime)}.level h2{font-size:36px;margin:14px 0 0}.score{padding:16px 0;border-bottom:1px solid #39615c}.score:last-child{padding-bottom:0;border:0}.score b{font-size:24px;color:var(--lime)}small{font-size:13px}.spread{justify-content:space-between}.score p{font-size:15px;margin:4px 0}.bar{display:grid;grid-template-columns:155px auto 42px;align-items:center;gap:8px;margin:13px 0;font-size:15px}.bar b{text-align:right}.track{height:9px;background:#e7eee9;border-radius:20px;overflow:hidden}.track i{display:block;background:#238272;height:100%;border-radius:20px}.numbers{margin:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px}.number{background:#e8f1db;border-radius:10px;padding:16px}.number strong{font-size:30px;display:block;letter-spacing:-.04em}.number span{font-size:14px}.note{font-size:14px;margin:18px 0 0}
+details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-size:18px;font-weight:650}details img{width:100%;border-radius:9px;display:block;margin:14px 0 10px}details p{margin:4px 0 12px}
+#library{scroll-margin-top:0}.deck{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(320px,1fr);gap:18px;margin-top:16px}.box{min-width:0}#list{overflow:auto;max-height:465px;background:#fff;border:1px solid var(--line);border-radius:12px}.row{display:flex;align-items:center;gap:5px;border-bottom:1px solid #e5ebe6;padding:6px 8px}.row.active{background:#e4f4b9}.row:hover{background:#eff6e6}.row button{background:none;border:0;text-align:left;padding:7px}.row .link{flex:1}.row small{display:block;margin-top:4px;color:#42615a}.row .star{font-size:23px}.row .star[aria-pressed=true]{color:#39663a}.count{margin:14px 0 6px;font-variant-numeric:tabular-nums}.under{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap}#seek button{font-size:13px;padding:6px 9px}.drills{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.drill h3{margin:12px 0}.drill p:last-child{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;font-size:15px;color:var(--deep);font-weight:550}.drill .over{background:var(--lime);padding:5px 9px;border-radius:6px;display:inline-block;color:var(--deep)}
+footer{padding:24px 0 48px;font-size:14px}#query{max-width:150px;cursor:text}#library .toolbar{gap:6px}#library button{padding:8px 12px}
+@media(max-width:820px){.deck,.cols,.drills{grid-template-columns:1fr}.deck{gap:8px}.cols{gap:16px}#list{max-height:310px}.panel,.drill{padding:18px}.feature{padding:9px}.lead{font-size:17px}section{padding:26px 0}h2{font-size:27px}#open{margin-left:0}.bar{grid-template-columns:130px auto 35px;font-size:14px}.feature button{font-size:13px;padding:8px}nav{gap:12px}.number{padding:10px}}
+</style></head><body>
+<header><div><div class="logo"><svg aria-hidden="true" viewBox="0 0 40 40"><circle cx="20" cy="20" r="19" fill="#def77b"/><path d="M5 7 Q25 17 10 36 M30 4 Q15 23 35 33" stroke="#073936" stroke-width="2.6" fill="none"/></svg>Practice review</div><nav><a href="#scores">Technique</a><a href="#frames">Frame study</a><a href="#library">Rallies</a><a href="#practice">Drills</a></nav></div></header>
+<main><section><div class="over" id="intro"></div><h1 id="title"></h1><p class="lead" id="focus"></p>
+<div class="feature" id="featured"><div id="choices" class="toolbar"></div><video id="film" playsinline controls preload="metadata"></video><div id="chapters" class="toolbar"></div></div></section>
+<section id="scores"><div class="cols"><div class="panel level"><div class="over">Technique estimate</div><h2 id="level"></h2><p id="confidence"></p><div id="grades"></div><p class="note" id="limit"></p></div>
+<div class="panel"><div class="over">Movement and strokes &nbsp; / &nbsp; 10</div><div id="bars"></div><div id="numbers" class="numbers"></div><p id="finding"></p></div></div>
+<p class="note" id="sample"></p><p id="prior"></p></section>
+<section id="frames"><div class="over">Source film</div><h2>Stroke sequences</h2><div id="strips"></div></section>
+<section id="library"><div class="over" id="camera">Side camera</div><h2 id="libtitle"></h2><p id="summary"></p><a id="continuous" target="_blank">Watch all clips in one video ↗</a><div class="under"><div class="toolbar" id="filters"></div>
+<div class="toolbar"><input type="search" id="query" placeholder="Clip ID or mm:ss" aria-label="Find a clip ID or source time"><select id="sort" aria-label="Order clips"><option value="time">In order</option><option value="length">Most shots</option></select></div></div>
+<div class="deck"><div class="box"><video id="player" playsinline controls preload="metadata"></video>
+<div class="under"><b id="now"></b><a id="file" download>Save clip</a></div><div class="toolbar"><button id="back">Previous</button><button id="next">Next</button><select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value=".75">0.75×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option></select><label><input id="autoplay" type="checkbox"> Play next</label></div>
+<p id="hits" class="note"></p><div id="seek" class="toolbar"></div></div>
+<div class="box"><div id="list"></div><div class="under"><small id="count"></small><button id="save">Export favorites</button></div></div></div>
+<p id="status" role="status" class="note"></p></section>
+<section id="practice"><div class="over">Next session</div><h2>Practice plan</h2><div class="drills" id="drills"></div></section>
+<footer><b>How to read this review</b><p id="method"></p><div class="flex"><a href="rallies.csv">Clip index</a><a href="tennis-progress.json">Progress file</a><a id="source" target="_blank" rel="noreferrer">SwingVision session ↗</a></div></footer></main>
+<script>
+const data=/*SESSION*/null;
+const c=data.config,clips=data.clips,$=id=>document.getElementById(id);
+function el(parent,tag,text,cls){let x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;parent.appendChild(x);return x}
+function button(parent,label,action){let b=el(parent,'button',label);b.onclick=action;return b}
+function press(b,v){b.setAttribute('aria-pressed',String(v))}
+function clock(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
+function play(v){v.play().catch(()=>{})}
+$('intro').textContent=[c.date,c.player,c.context].join('   /   ');
+for(let k of ['title','focus','sample','level','confidence','limit','finding','summary','method'])$(k).textContent=c[k]||'';
+if(c.continuous)$('continuous').href=c.continuous;else $('continuous').remove();
+if(c.source&&/^https:\/\/swing\.vision\//.test(c.source))$('source').href=c.source;else $('source').remove();
+const film=$('film'),player=$('player');
+film.onplay=()=>player.pause();player.onplay=()=>film.pause();
+function showFilm(n){
+ let item=c.features[n];film.pause();film.poster=item.poster||'';film.src=item.file;
+ $('chapters').replaceChildren();[...$('choices').querySelectorAll('button')].forEach((b,i)=>press(b,n===i));
+ $('open').href=item.file;
+ for(let [time,label] of item.chapters||[])button($('chapters'),label,()=>{film.currentTime=time;play(film)});
+}
+if(c.features?.length){c.features.forEach((item,n)=>button($('choices'),item.name,()=>{showFilm(n);play(film)}));let link=el($('choices'),'a','Open video ↗');link.id='open';link.target='_blank';showFilm(0)}
+else $('featured').remove();
+for(let [k,v] of Object.entries(c.scores)){
+ let row=el($('grades'),'div','','score'),head=el(row,'div','','flex spread');el(head,'h3',k);el(head,'b',v+' / 100');el(row,'p',c.scoreNotes?.[k]||'')
+}
+if(c.previous){let a=[];for(let [k,v] of Object.entries(c.scores)){let old=c.previous.scores[k];if(old!=null)a.push(k+' '+old+' → '+v)}$('prior').textContent='Earlier review · '+c.previous.date+' · '+c.previous.context+' · '+a.join('  /  ')}
+for(let [k,v] of Object.entries(c.dimensions||{})){let r=el($('bars'),'div','','bar');el(r,'span',k);el(el(r,'div','','track'),'i').style.width=10*v+'%';el(r,'b',v)}
+for(let m of c.metrics||[]){let x=el($('numbers'),'div','','number');el(x,'span',m.label);el(x,'strong',(m.n*100/m.total).toFixed(1)+'%');el(x,'span',m.n+' of '+m.total)}
+if(c.frameTitle)$('frames').querySelector('h2').textContent=c.frameTitle;
+if(!c.images?.length){$('frames').remove();document.querySelector('a[href="#frames"]').remove()}
+for(let [i,img] of (c.images||[]).entries()){
+ let box=el($('strips'),'details');box.open=i<2;el(box,'summary',img.title);let a=el(box,'a');a.href=img.file;a.target='_blank';let pic=el(a,'img');pic.src=img.file;pic.alt=img.title;el(box,'p',img.text);
+ if(img.id!=null)button(box,'Watch clip '+img.id,()=>{filter='all';$('query').value='';refresh();select(img.id,true,img.t);$('library').scrollIntoView()});
+}
+for(let [time,name,how,goal] of c.drills){let x=el($('drills'),'div','','drill');el(x,'span',time,'over');el(x,'h3',name);el(x,'p',how);el(x,'p',goal)}
+$('camera').textContent=c.camera||'Side camera';
+const key='tennis-'+c.date+'-'+c.player+'-'+data.duration;let fav=new Set(),filter='all',current,shown=[];
+try{fav=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+$('libtitle').textContent=clips.length+' clips  ·  '+clock(Math.round(clips.reduce((a,b)=>a+b.length,0)))+' of '+clock(data.duration);
+let filters={all:'All',forehand:'Forehand',backhand:'Backhand','forehand return':'Forehand returns','backhand return':'Backhand returns',serve:'Serve',volley:'Volley',long:'10+ shots',fav:'★ Favorites'};
+for(let [k,label] of Object.entries(filters)){
+ if(!['all','fav','long'].includes(k)&&!clips.some(x=>x.shots.some(s=>s.focus&&s.kind===k)))continue;
+ let b=button($('filters'),label,()=>{filter=k;apply()});b.dataset.filter=k;
+}
+function toggle(id){
+ if(fav.has(id))fav.delete(id);else fav.add(id);
+ try{localStorage.setItem(key,JSON.stringify([...fav]))}catch{$('status').textContent='Favorites are temporary in this browser. Export before closing.'}
+ let scroll=$('list').scrollTop;refresh();$('list').scrollTop=scroll
+}
+function refresh(){
+ let q=$('query').value.trim().replace('#','');
+ shown=clips.filter(x=>(!q||String(x.id)===q||(q.includes(':')&&(clock(x.start).includes(q)||(+q.split(':')[0]*60+Number(q.split(':')[1])>=Math.floor(x.start)&&+q.split(':')[0]*60+Number(q.split(':')[1])<=Math.floor(x.end)))))&&(filter==='all'||(filter==='fav'&&fav.has(x.id))||(filter==='long'&&x.shots.length>=10)||x.shots.some(s=>s.focus&&s.kind===filter)));
+ if($('sort').value==='length')shown.sort((a,b)=>b.shots.length-a.shots.length);
+ for(let b of $('filters').children)press(b,b.dataset.filter===filter);
+ $('list').replaceChildren();
+ for(let x of shown){
+   let row=el($('list'),'div','','row'+(x.id===current?' active':''));row.dataset.id=x.id;
+   let l=button(row,'#'+x.id+'   ·   '+clock(x.start)+'  –  '+clock(x.end),()=>select(x.id,true));l.className='link';
+   let kinds=[...new Set(x.shots.filter(s=>s.focus).map(s=>s.kind))].join(' / ');
+   el(l,'small',x.shots.length?x.shots.length+(x.shots.length===1?' shot':' shots')+' · '+kinds:Math.round(x.length)+' s');
+   let star=button(row,fav.has(x.id)?'★':'☆',()=>toggle(x.id));star.className='star';star.setAttribute('aria-label','Favorite clip '+x.id);press(star,fav.has(x.id))
+ }
+ if(!shown.length)el($('list'),'div','No clips match. Change filters or clear the search.','panel');
+ $('count').textContent=shown.length+(shown.length===1?' clip':' clips')+' · '+fav.size+(fav.size===1?' favorite':' favorites');$('save').disabled=!fav.size
+}
+function apply(){refresh();if(shown.length)select(shown[0].id,false)}
+function select(id,start,t){
+ let x=clips.find(x=>x.id===id);if(!x)return;current=id;
+ player.pause();player.src=x.file;$('file').href=x.file;player.playbackRate=Number($('speed').value);
+ $('now').textContent='#'+x.id+'  ·  '+clock(x.start)+' – '+clock(x.end);
+ for(let row of $('list').children)row.classList.toggle('active',row.dataset.id===String(id));
+ let active=$('list').querySelector('.active');if(active){let rect=active.getBoundingClientRect(),box=$('list').getBoundingClientRect();if(rect.top<box.top||rect.bottom>box.bottom)$('list').scrollTop+=rect.top-box.top}
+ $('seek').replaceChildren();$('hits').textContent=x.shots.length?'Jump to the approach for a tracked shot':'';
+ for(let s of x.shots.filter(s=>s.focus))button($('seek'),clock(s.t)+' '+s.kind,()=>{player.currentTime=Math.max(0,s.t-x.start-1.1);play(player)});
+ player.onloadedmetadata=()=>{if(t!=null)player.currentTime=Math.max(0,t-x.start-1.1);player.playbackRate=Number($('speed').value)};
+ if(start)play(player)
+}
+function step(direction,wrap=true){let i=shown.findIndex(x=>x.id===current)+direction;if(shown.length&&(wrap||(i>=0&&i<shown.length)))select(shown[(i+shown.length)%shown.length].id,true)}
+$('back').onclick=()=>step(-1);$('next').onclick=()=>step(1);player.onended=()=>{if($('autoplay').checked)step(1,false)};
+$('speed').onchange=()=>player.playbackRate=Number($('speed').value);
+$('query').oninput=apply;$('sort').onchange=apply;
+$('save').onclick=()=>{let a=document.createElement('a');let url=URL.createObjectURL(new Blob([JSON.stringify([...fav])],{type:'application/json'}));a.href=url;a.download='favorites-'+c.date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+refresh();if(shown.length)select(shown[0].id,false);
+</script></body></html>

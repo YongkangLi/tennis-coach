@@ -1,0 +1,35 @@
+# Local environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.DS_Store
+.pytest_cache/
+*.task
+
+# Source footage, session exports and generated edits
+*.mp4
+*.mov
+*.MOV
+*.mkv
+*.webm
+*.avi
+*.m4a
+*.wav
+*.mp3
+*.aac
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.json
+*.csv
+*.ffconcat
+*.log
+[Oo]utput/
+[Cc]lips/
+[Pp]reviews/
+frames/
+Review.html
+Pick your clips.html
