@@ -82,7 +82,7 @@ Par défaut, le passage de 0,48 seconde centré sur chaque frappe défile à mi-
 - `window` règle la durée du passage à ralentir, de 0 à 5 secondes.
 - `crop` permet de recadrer l’image. Indiquez `[width,height,x,y]`, soit la largeur, la hauteur et les coordonnées du coin supérieur gauche, en nombres pairs de pixels. Sans ce réglage, vous gardez toute l’image. Au service, vérifiez que l’on voit à la fois vos pieds, le haut de la raquette et la balle au sommet du lancer.
 
-Le MP4 est en 720p à 60 images par seconde. Au ralenti, les images filmées restent plus longtemps à l’écran.
+Chaque extrait est en 720p à 60 images par seconde. Au ralenti, les images filmées restent plus longtemps à l’écran.
 
 ### Avec une deuxième caméra
 
@@ -111,16 +111,16 @@ Ouvrez `Pick your clips.html`. La page fonctionne hors ligne. Laissez-la dans le
 
 1. Regardez le premier montage avec **First cut** et vérifiez les vignettes. Le filtre **Alternates** vous montre les extraits laissés de côté.
 2. Pour partir du premier montage, cliquez sur **Use first cut**. Pour repartir de zéro, choisissez **Clear**.
-3. Ajoutez un extrait avec `+`. Sous **Your picks**, changez l’ordre avec les flèches, puis cliquez sur **Play picks** pour voir ce que donne l’enchaînement avec le son du court.
-4. Cliquez sur **Copy numbers** pour coller les numéros dans Codex ou sur **Save picks** pour télécharger `picks.json`.
+3. Ajoutez les extraits avec `+` et changez l’ordre avec les flèches sous **Your picks**. **Play picks** enchaîne les extraits entiers avec le son du court. Le compteur indique leur durée cumulée, avant les éventuelles coupes à l’export.
+4. Dans **Export style**, gardez **Original (landscape)** ou choisissez une plateforme. Pour le format d’origine, **Copy numbers** copie les numéros. Pour les réseaux sociaux, **Copy request** copie la demande complète, plateforme comprise. Collez le résultat dans Codex.
 
-Pensez à sauvegarder votre sélection avant de fermer la page. Selon le navigateur, vos choix ne sont pas toujours mémorisés quand vous ouvrez un fichier local. Le fichier `picks.json` contient simplement les numéros des extraits dans l’ordre, sans doublons. Dans notre exemple, `[2,1]` place le point au service avant les deux revers.
+Le navigateur ne mémorise pas toujours vos choix. Avant de fermer la page, cliquez sur **Save picks** pour télécharger `picks.json`. Vous y retrouverez les numéros dans l’ordre, sans doublons. Pour commencer par le service, puis montrer les deux revers, vous aurez `[2,1]` en format d’origine ou `{"ids":[2,1],"platform":"instagram"}` si vous avez choisi Instagram.
 
 ## 5. Exporter le MP4
 
-Utilisez le dossier `H` qui correspond à votre sélection. Vous pouvez donner les numéros à Codex ou lancer vous-même l’une des commandes ci-dessous.
+Utilisez le dossier `H` qui correspond à votre sélection. Le format choisi, l’habillage et la musique s’appliquent à l’export. Le MP4 reste sur votre ordinateur. Rien n’est publié en ligne.
 
-- La première crée `final.mp4` avec votre sélection et une musique originale. Placez le fichier `picks.json` téléchargé dans votre dossier de travail ou indiquez son chemin complet.
+- La première commande crée `final.mp4` avec votre sélection et une musique originale. Placez le fichier `picks.json` téléchargé dans votre dossier de travail ou indiquez son chemin complet.
 - La seconde crée `court-only.mp4` avec les extraits 02 et 01, dans cet ordre, et le son du court seul.
 
 ```sh
@@ -128,11 +128,40 @@ python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o f
 python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
 ```
 
-La commande `reel` assemble les extraits numérotés sans réencoder la vidéo. Elle respecte votre ordre et garde tous les extraits choisis, même si le montage dépasse les 90 secondes prévues. Donnez un nom différent à chaque nouvel export.
+Avec `reel`, vous gardez tous les extraits dans l’ordre choisi, quelle que soit la durée visée au départ. Seul le format d’origine permet de les assembler sans réencoder la vidéo.
+
+### Adapter le montage aux réseaux sociaux
+
+Pour TikTok, essayez d’ouvrir sur le service avec un titre court. Cette commande crée aussi une image de couverture au moment de la première frappe. Choisissez de nouveaux noms pour le MP4 et le JPEG à chaque export.
+
+```sh
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform tiktok \
+  --headline 'Service extérieur, court ouvert' --cover cover.jpg \
+  --music auto -o tiktok.mp4
+```
+
+Les options de montage fonctionnent avec `build` et `reel`. Si vous précisez `--platform`, votre choix l’emporte sur celui de `picks.json`. Voici quelques idées de montage selon le format.
+
+| `--platform` | Format | Montage |
+| --- | --- | --- |
+| `original` | 16:9 | Extraits entiers, tels que vous les avez vus dans **Play picks**. C’est le réglage par défaut. |
+| `instagram` | 9:16 | Début et fin d’extrait raccourcis. Sans zoom, trois vignettes sous la vue d’ensemble décomposent la première frappe. |
+| `tiktok` | 9:16 | Coupes franches au plus près des frappes. Des repères colorés s’allument au rythme des impacts. |
+| `facebook` | 9:16 | Points entiers pour les Reels, avec le titre et la légende (`detail`) si vous l’avez renseignée. |
+| `facebook-feed` | 4:5 | Même montage pour le fil d’actualité Facebook. |
+| `rednote` | 3:4 | Carnet d’entraînement pour Xiaohongshu, avec les points entiers, leur titre et la légende éventuelle. |
+
+- **Pour garder le lancer de balle et le replacement**, ajoutez `--keep-timing` à votre commande pour Instagram ou TikTok. Vous conserverez le début et la fin de chaque extrait.
+- **Pour les titres**, `--headline` change celui du premier extrait. Précisez le chemin d’une police locale avec `--font`. Pour enlever tout l’habillage, remplacez `--headline` et son texte par `--no-text`.
+- **Pour resserrer le cadre**, essayez `--zoom 1.4`. Par défaut, vous gardez toute la largeur du court. Avec `--focus-x 0.5` seul, un cadrage fixe au centre remplit l’écran. Revoyez chaque point en entier pour vérifier que la balle, la raquette et les deux joueurs restent visibles, y compris en bout de course.
+
+Sur les extraits à deux caméras, le montage garde la fin du point pour laisser voir le rebond. Avec `--zoom` seul, ces extraits restent en plan large. Pour les recadrer aussi, précisez `--focus-x`.
+
+Si votre ancien sélecteur ne propose pas ces formats, lancez `python "$S/scripts/highlights.py" picker "$H"` et ouvrez `Choose export style.html`. La page d’origine reste en place.
 
 ### Choisir la bande-son
 
-Les mêmes options s’appliquent à `build` et à `reel`.
+La musique reste facultative dans tous les formats, avec `build` comme avec `reel`.
 
 | Option | Ce que vous entendrez |
 | --- | --- |

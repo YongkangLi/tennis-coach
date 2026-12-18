@@ -33,7 +33,7 @@ button svg,.icon svg{width:16px;height:16px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(346px,32%,455px);gap:clamp(20px,2.1vw,36px);align-items:start}
 .stage{min-width:0}
 .screen{position:relative;aspect-ratio:16/9;background:#061011;border-radius:14px;overflow:hidden}
-video{width:100%;height:100%;display:block}
+video{width:100%;height:100%;display:block;object-fit:contain}
 .info{padding:17px 2px 18px;align-items:flex-start;gap:15px}
 .eyebrow{color:var(--ball);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .info h2{font-size:clamp(21px,1.7vw,27px);font-weight:600;line-height:1.22}
@@ -50,6 +50,9 @@ video{width:100%;height:100%;display:block}
 .id{padding:1px;border-radius:7px;background:#2b4140;color:var(--t);font-weight:600;display:flex;gap:1px;align-items:center}
 .id:hover{background:#3a5250}
 .selectbar{flex-wrap:wrap;gap:10px}
+.export{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:14px}
+.export label{font-size:14px;font-weight:550}
+#platform{background:var(--soft);max-width:100%;min-height:36px}
 .tools{gap:10px}
 #order{padding:7px;width:100%;background:var(--bg);color:var(--t);border:1px solid var(--line);border-radius:6px;margin-top:10px}
 #notice:empty{display:none}
@@ -112,6 +115,7 @@ h1{font-size:19px}
 .watch{gap:10px}
 .tip,.hint{font-size:13px}
 .timer{font-size:15px}
+#platform{flex:auto}
 .selectbar{gap:12px}
 .selectbar .tools{width:100%}
 .selectbar .act{flex:1}
@@ -180,6 +184,18 @@ header .brand,.info>div,.watch>span:last-child{min-width:0}
         <span class="small" id="count"></span>
       </div>
       <ol id="strip" class="strip" aria-label="Playback order"></ol>
+      <div class="export">
+        <label for="platform">Export style</label>
+        <select id="platform" aria-describedby="styleHint">
+          <option value="original" data-style="Keep the clips as shown.">Original (landscape)</option>
+          <option value="instagram" data-style="Clean look with tighter cuts.">Instagram Reels · 9:16</option>
+          <option value="facebook" data-style="Full rallies with story labels.">Facebook Reels · 9:16</option>
+          <option value="facebook-feed" data-style="Full rallies in a taller frame.">Facebook Feed · 4:5</option>
+          <option value="tiktok" data-style="Fast cuts with accents at impact.">TikTok · 9:16</option>
+          <option value="rednote" data-style="Practice journal.">RedNote / 小红书 · 3:4</option>
+        </select>
+        <span class="hint" id="styleHint" aria-live="polite"></span>
+      </div>
       <div class="selectbar">
         <div class="tools">
           <button class="primary act" id="play">
@@ -194,7 +210,7 @@ header .brand,.info>div,.watch>span:last-child{min-width:0}
           <button class="small" id="clear">Clear</button>
         </div>
       </div>
-      <p class="hint" id="selectionHelp">Use the arrows to reorder. Give Codex your clip numbers or the saved picks.json file and ask it to render the reel in that order.</p>
+      <p class="hint" id="selectionHelp">Use the arrows to reorder. Play picks and the timer use full clips. Give Codex <span id="copyHelp">the clip numbers</span> or picks.json to apply the style at export. Nothing is uploaded.</p>
       <input hidden readonly id="order" aria-label="Selected clip numbers">
       <p id="notice" role="status"></p>
     </section>
@@ -282,9 +298,25 @@ function start(data) {
     throw new Error('Invalid clip list');
   }
   const length = ids => ids.reduce((s,id) => s + one(id).duration, 0);
-  const firstTime = time(length(first));
+  const firstTime = time(Number.isFinite(data.firstDuration) && data.firstDuration > 0 ?
+    data.firstDuration : length(first));
   const shots = c => Array.isArray(c.hits) ? c.hits.length : 0;
   const totalShots = first.reduce((n,id) => n + shots(one(id)), 0);
+  const platform = $('platform');
+  const preset = [...platform.options].find(option => option.value === data.platform);
+  platform.value = preset ? preset.value : 'original';
+  const firstStyle = preset && preset.value !== 'original' ? preset.text : '';
+  const social = () => platform.value !== 'original';
+  function exportStyle() {
+    $('styleHint').textContent = platform.selectedOptions[0].dataset.style;
+    $('copy').textContent = social() ? 'Copy request' : 'Copy numbers';
+    $('copyHelp').textContent = social() ? 'the copied request' : 'the clip numbers';
+    $('order').setAttribute('aria-label', social() ? 'Export request' : 'Selected clip numbers');
+    $('order').hidden = true;
+    $('notice').textContent = '';
+  }
+  platform.onchange = exportStyle;
+  exportStyle();
   document.title = $('heading').textContent = data.title || 'Tennis highlights';
   $('runtime').textContent = '· ' + firstTime;
   for (const cat of new Set(clips.map(c => c.category).filter(Boolean))) {
@@ -406,7 +438,7 @@ function start(data) {
       ].filter(Boolean).join(' · ');
     } else {
       $('title').textContent = count(first.length,'clip') + (totalShots ? ', ' + count(totalShots,'shot') : '');
-      $('label').textContent = 'First cut · ' + firstTime;
+      $('label').textContent = ['First cut', firstStyle, firstTime].filter(Boolean).join(' · ');
       $('desc').textContent = 'Playback order · ' + first.map(pad).join(', ');
     }
     player.src = c ? asset(c.video) : film;
@@ -476,7 +508,8 @@ function start(data) {
     if (++index < queue.length) view(queue[index],true,false);
     else {
       queue = [];
-      $('notice').textContent = 'Preview finished. Save your picks or copy the numbers for Codex.';
+      $('notice').textContent = 'Preview finished. Save your picks or copy the ' +
+        (social() ? 'request' : 'numbers') + ' for Codex.';
     }
   };
   player.onerror = () => {
@@ -484,7 +517,8 @@ function start(data) {
     $('notice').textContent = 'Video unavailable. Keep the picker and media together in their original folder.';
   };
   $('save').onclick = () => {
-    const file = new Blob([JSON.stringify(picks)],{type:'application/json'});
+    const selection = social() ? {ids:picks, platform:platform.value} : picks;
+    const file = new Blob([JSON.stringify(selection)],{type:'application/json'});
     const link = node('a');
     link.href = URL.createObjectURL(file);
     link.download = 'picks.json';
@@ -495,7 +529,9 @@ function start(data) {
     $('notice').textContent = 'Give picks.json to Codex to render this sequence.';
   };
   $('copy').onclick = async () => {
-    const text = picks.map(pad).join(', ');
+    const numbers = picks.map(pad).join(', ');
+    const text = social() ? 'Render a local video for ' + platform.selectedOptions[0].text +
+      ' using clips ' + numbers + ' in this exact order.' : numbers;
     let ok = false;
     try { await navigator.clipboard.writeText(text); ok = true; }
     catch {
@@ -507,8 +543,9 @@ function start(data) {
       try { ok = document.execCommand('copy'); } catch {}
       field.hidden = ok;
     }
-    $('notice').textContent = ok ? 'Numbers copied. Paste them into Codex for the final edit.' :
-      'Copy the numbers above and paste them into Codex for the final edit.';
+    $('notice').textContent = ok ?
+      (social() ? 'Request copied. Paste it into Codex.' : 'Numbers copied. Paste them into Codex.') :
+      'Copy the ' + (social() ? 'request' : 'numbers') + ' above and paste into Codex.';
   };
   update();
   view(null,false,false);
@@ -518,7 +555,7 @@ try {
 } catch {
   $('title').textContent = 'No playable edit';
   $('desc').textContent = 'Ask Codex to rebuild the picker with valid local clips.';
-  for (const button of document.querySelectorAll('button')) button.disabled = true;
+  for (const control of document.querySelectorAll('button,select')) control.disabled = true;
 }
 </script>
 </body>

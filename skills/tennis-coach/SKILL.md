@@ -1,6 +1,6 @@
 ---
 name: tennis-coach
-description: Trim tennis footage into rallies, coach a player or opponent, align multiple camera angles, and create slow-motion highlights with an offline clip picker, custom reels and optional shot-synced music. Use for new recordings or follow-up edits from a tennis review.
+description: Trim tennis footage into rallies, coach a player or opponent, align multiple camera angles, and edit slow-motion highlights with an offline picker, shot-synced music and Instagram, Facebook, TikTok or RedNote (小红书) exports. Use for new recordings or follow-up edits from a tennis review.
 ---
 
 # Tennis Coach
@@ -18,6 +18,8 @@ Use Python 3.11+, FFmpeg and ffprobe on PATH. The Python dependencies are in req
 ## Highlights and personalized edits
 
 Follow [highlights](references/highlights.md). Draft candidates from a shot index or mark them directly from video. Favor clear consecutive strokes, movement, placement and variety. Generate a first cut and local HTML picker with scripts/highlights.py. For a follow-up, reuse the existing Selection.json and numbered clips. Render the exact requested order from comma-separated IDs or an exported picks.json. Add an alternate replay or music when requested. Check the cuts, shot sounds, playback and final duration.
+
+For a post-ready video, use the [social edit settings](references/highlights.md#5-edit-for-a-social-platform). Match the requested platform and language, check the actual framing and pace, and deliver local media. Do not post to an account.
 
 ## Coaching and opponent study
 

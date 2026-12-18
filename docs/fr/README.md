@@ -76,8 +76,8 @@ python examples/demo.py demo-output
 Ouvrez `demo-output/Picker/Pick your clips.html`. La démo crée sur votre ordinateur trois échanges simulés sur un schéma de court, son des frappes compris.
 
 1. Cliquez sur les vignettes pour regarder les extraits. Ajoutez le 03 et le 01 avec `+`.
-2. Essayez les deux ordres avec les flèches. **Play picks** enchaîne les extraits avec le son du court. La musique s’ajoute à l’export.
-3. Cliquez sur **Save picks** pour télécharger `picks.json` ou sur **Copy numbers** pour coller les numéros dans Codex et lui demander le MP4 final.
+2. Essayez les deux ordres avec les flèches et choisissez la plateforme dans **Export style**. **Play picks** enchaîne les extraits avec le son du court. L’habillage et la musique s’ajoutent à l’export.
+3. Copiez les numéros avec **Copy numbers** ou la demande complète avec **Copy request**, puis collez le tout dans Codex. **Save picks** télécharge `picks.json` avec les numéros dans l’ordre et la plateforme si vous en avez choisi une.
 
 Vous pouvez aussi créer le MP4 vous-même. Cette commande enchaîne le 03 et le 01 sur une musique originale.
 
@@ -87,6 +87,26 @@ python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
 ```
 
 Pour reprendre votre sélection, remplacez `--ids 03,01` par `--picks /path/to/picks.json`. Donnez un nouveau nom au fichier MP4 à chaque export.
+
+## Faire un reel avec ces deux points
+
+> $tennis-coach Tu peux me faire un reel Instagram avec les extraits de demo-output/Picker ? Mets d’abord le 03, puis le 01. Sur le premier, écris « D’un côté à l’autre » et cale la musique sur les frappes.
+
+```sh
+python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
+  --ids 03,01 --platform instagram --headline "D’un côté à l’autre" \
+  --music auto -o demo-output/instagram.mp4
+```
+
+| `--platform` | Format | Montage |
+| --- | --- | --- |
+| `instagram` | 9:16 | Titres sobres et rythme plus soutenu |
+| `facebook` | 9:16 | Points entiers avec titres pour les Reels |
+| `facebook-feed` | 4:5 | Mêmes points et titres pour le fil d’actualité |
+| `tiktok` | 9:16 | Enchaînements rapides et frappes mises en valeur |
+| `rednote` | 3:4 | Carnet d’entraînement pour Xiaohongshu |
+
+Par défaut, le montage reste en 16:9. Pour enlever les titres, remplacez `--headline "D’un côté à l’autre"` par `--no-text`. Ajoutez `--keep-timing` pour garder les extraits en entier. Retirez `--music auto` pour ne garder que le son du court. Le MP4 reste sur votre ordinateur. Rien n’est publié en ligne.
 
 ## Passer à vos propres vidéos
 

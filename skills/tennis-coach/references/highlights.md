@@ -72,7 +72,12 @@ Supply `--angle court.mp4` if a clip specifies `angle`. Set `--target` in second
 
 Open `Pick your clips.html` in a browser. Keep it beside `Clips/`, `Previews/`, `Selection.json` and `Highlights.mp4`. The page runs offline. Add clips with `+`, reorder them with the arrows and click **Play picks** to preview them with court sound.
 
-Use **Save picks** to download `picks.json` or **Copy numbers** to paste the numbers into Codex. Browser storage is optional and may be unavailable for local files. A saved selection is a plain JSON array of unique integer IDs, for example `[2,1]`.
+Choose **Export style**. **Play picks** and the selection timer use the full, unstyled clips. **First cut** plays the already rendered file. Choosing a different style changes the next export.
+
+- **Save picks** downloads `picks.json`. Original saves a list of unique clip numbers such as `[2,1]`. A social edit saves the order and platform together, for example `{"ids":[2,1],"platform":"instagram"}`. Save before closing the page because some browsers forget selections in local files.
+- **Copy numbers** or **Copy request** puts the order or a social editing request on the clipboard for Codex.
+
+For an earlier build, `python "$S/scripts/highlights.py" picker "$H"` adds `Choose export style.html` alongside the original page. Keep the original files together. Older list-style selections need `reelStart` markers to reconstruct the first cut in the new page.
 
 ## 4. Render the user's selection
 
@@ -83,9 +88,36 @@ python "$S/scripts/highlights.py" reel "$H" --picks picks.json --music auto -o f
 python "$S/scripts/highlights.py" reel "$H" --ids 02,01 -o court-only.mp4
 ```
 
-Use the picks with the matching folder. Respect the chosen order even if it differs from the target duration. To change a camera cut or slow-motion window, revise the original plan and build to a new directory retaining the same IDs. The `reel` command reuses the numbered clips without re-encoding their video. It also accepts the earlier list-style `Selection.json` paired with 60 fps `Clips/NN.mp4` files and clip-relative `keytimes`.
+Use the picks with the matching folder. Respect the chosen order even if it differs from the target duration. To change a camera cut or slow-motion window, revise the original plan and build to a new directory retaining the same IDs. Original mode reuses the numbered clips without re-encoding their video. Social edits encode a new MP4 and leave those clips untouched. It also accepts the earlier list-style `Selection.json` paired with 60 fps `Clips/NN.mp4` files and clip-relative `keytimes`.
 
-Both `build` and `reel` accept three music options.
+## 5. Edit for a social platform
+
+Use the name of the destination in a request, or specify `--platform` on `build` or `reel`. An explicit platform overrides the saved choice. Without a choice, the original stays at 1280×720. Keep the order of explicit picks. If you are choosing the clips yourself, pick the clearest opening exchange before you build the first cut.
+
+| Platform | Picture | Edit the viewer will see |
+| --- | --- | --- |
+| `instagram` | 1080×1920 | Lead with a fluid swing. A serif headline and three frames around the first contact sit outside the full-width shot. Keep up to 1.15 s before the first contact and 1.55 s after the last. |
+| `facebook` | 1080×1920 | Let the point develop from setup to recovery. Put a short title above it and one sentence of context from `detail` below it. |
+| `facebook-feed` | 1080×1350 | The same full point and context in a 4:5 frame. |
+| `tiktok` | 1080×1920 | Open on a question the point answers. Use hard cuts, punchy titles and colored marks on contact. Keep up to 0.6 s before the first hit and 1 s after the last. |
+| `rednote` | 1080×1440 | A practice journal for Xiaohongshu (小红书). Keep the entire clip. Pair a concrete observation with a brief `detail` about what to try next. |
+
+Try the same two points as a TikTok with a cover and an original soundtrack.
+
+```sh
+python "$S/scripts/highlights.py" reel "$H" --ids 02,01 --platform tiktok   --headline "Where does the serve leave space?" --music auto   --cover cover.jpg -o tiktok.mp4
+```
+
+- **Timing.** The cuts use the marked contacts, including any replays. They keep the intervening footage intact. Clips marked as having a second camera keep their entire tail so the viewer can see the bounce. Check the toss and landing. Use `--keep-timing` to preserve the full clips. The first-cut target considers the edited lengths. An explicit order always includes every pick.
+- **Framing.** The default preserves the entire clip on a portrait canvas. Try `--zoom 1.4` for a closer view. `--focus-x 0.5` alone fills the canvas with a fixed crop at the horizontal midpoint. Use both for a custom crop. On two-angle clips, `--zoom` alone leaves the full width intact because a single crop rarely fits both views. Check the ball, feet, racket and both camera angles throughout. Revert to the full view if a player leaves frame.
+- **Words.** Write short, verified clip titles, categories and notes in the audience’s language. They can appear on screen. Keep private names and links out of these fields. `--headline` changes only the first title on screen. `--no-text` hides the new graphics. It leaves any labels already in the footage intact. `--font` takes a local font file if needed for the script. Tight framing may omit detail text or the Instagram strip.
+- **Delivery.** Use fresh filenames. Inspect the JPEG from the first contact and check the exported video on a portrait display. For a post-ready request, deliver the local MP4, a cover and a short suggested caption. Nothing uploads. Render each destination separately from the same numbered clips.
+
+These are creative presets. For platform guidance see [Meta on Reels](https://www.facebook.com/business/learn/lessons/create-fb-ig-reels) and [TikTok’s creator tips](https://newsroom.tiktok.com/5-tips-for-tiktok-creators?lang=en). Check current upload limits separately when a post depends on them.
+
+## 6. Choose the sound
+
+Both `build` and `reel` accept three music options. The mix uses the final edit’s timing.
 
 - `--music none` keeps only the court sound. This is the default.
 - `--music auto` generates an original instrumental, timing rhythmic accents to verified hits, including replays.

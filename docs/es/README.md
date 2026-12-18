@@ -73,8 +73,8 @@ python examples/demo.py demo-output
 
 1. Abre `demo-output/Picker/Pick your clips.html`. Pulsa **First cut** para ver el montaje inicial.
 2. Añade el 01 y el 03 con `+`. Usa las flechas para poner el 03 primero.
-3. Pulsa **Play picks** para verlos seguidos. Aquí solo oirás el sonido de la pista. La música se añade al generar el MP4.
-4. Pulsa **Copy numbers** para pegar los números en Codex o **Save picks** para descargar `picks.json`.
+3. Elige la plataforma en **Export style**. **Play picks** reproduce los clips seguidos con el sonido de la pista. El formato y la música se aplican al exportar.
+4. Usa **Copy numbers** para pegar los números en Codex o **Copy request** para copiar el encargo si has elegido una plataforma. **Save picks** descarga `picks.json` con los números en orden y, si la has elegido, la plataforma.
 
 Pídele a Codex que monte el vídeo o une el 03 y el 01 en la terminal.
 
@@ -84,6 +84,26 @@ python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
 ```
 
 Para usar tu selección, sustituye `--ids 03,01` por `--picks /path/to/picks.json` con la ruta del archivo que acabas de descargar. Dale un nombre distinto a cada MP4 que exportes.
+
+## Monta un reel con esos mismos puntos
+
+> $tennis-coach Con los clips de demo-output/Picker, móntame un reel para Instagram. Pon primero el 03 y luego el 01. Titula el primero «De lado a lado» y cuadra la música con los golpes.
+
+```sh
+python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
+  --ids 03,01 --platform instagram --headline "De lado a lado" \
+  --music auto -o demo-output/instagram.mp4
+```
+
+| `--platform` | Formato | Montaje |
+| --- | --- | --- |
+| `instagram` | 9:16 | Rótulos sencillos y ritmo ágil |
+| `facebook` | 9:16 | Puntos enteros con título para Reels |
+| `facebook-feed` | 4:5 | Los mismos puntos y títulos para el feed |
+| `tiktok` | 9:16 | Cortes rápidos y énfasis en cada golpe |
+| `rednote` | 3:4 | Diario de entreno para Xiaohongshu |
+
+Por defecto se conserva el montaje en 16:9. Para quitar los rótulos, cambia `--headline "De lado a lado"` por `--no-text`. Añade `--keep-timing` para dejar los clips enteros. Quita `--music auto` para oír solo el sonido de la pista. El MP4 se guarda en tu equipo sin publicarse en redes.
 
 ## Cuando uses tus propias grabaciones
 

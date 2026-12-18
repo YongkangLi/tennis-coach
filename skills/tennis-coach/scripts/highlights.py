@@ -9,6 +9,7 @@ import subprocess as sp
 import tempfile
 
 from reel_media import FF, FPS, info, pcm, render, write_audio, writer
+from social import PLATFORMS, bounds, render_social
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -79,17 +80,47 @@ def by_id(clips):
     return lookup
 
 
+def options(args):
+    """Only IDs and a known style may come from a browser export."""
+    if args.picks is not None:
+        data = load(args.picks)
+        if isinstance(data, dict):
+            if set(data) != {"ids", "platform"} or data["platform"] not in PLATFORMS:
+                raise ValueError("Expected a selection with ids and a supported platform")
+            if args.platform is None:
+                args.platform = data["platform"]
+            data = data["ids"]
+        if not isinstance(data, list):
+            raise ValueError("Expected an ordered list of clip numbers")
+        args.picks = data
+    args.platform = args.platform or "original"
+    if args.platform == "original" and (args.focus_x is not None or args.zoom is not None
+                                       or args.headline is not None
+                                       or args.font or args.no_text or args.keep_timing):
+        raise ValueError("Choose a social --platform to set layout, titles or timing")
+    if args.focus_x is not None and not 0 <= args.focus_x <= 1:
+        raise ValueError("--focus-x must be a horizontal fraction from 0 to 1")
+    if args.zoom is not None and not 1 <= args.zoom <= 3.2:
+        raise ValueError("--zoom must be between 1 and 3.2 (limited by portrait width)")
+    if args.font and not args.font.is_file():
+        raise ValueError("Expected a local font file")
+    if args.cover and (args.cover.suffix.lower() not in (".jpg", ".jpeg") or
+                       args.cover.exists() or args.cover.is_symlink()):
+        raise ValueError("Choose a new .jpg cover path")
+
+
 def selection(args, clips):
     lookup = by_id(clips)
     if args.ids is not None:
         ids = [int(i.strip()) for i in args.ids.split(",")]
     elif args.picks is not None:
-        ids = load(args.picks)
+        ids = args.picks
     else:
         # Use the closest prefix so the editor can prioritize with plan order.
         ids, seconds = [], 0
         for c in clips:
-            next_time = seconds + c["duration"]
+            start, end = bounds(c, args.platform, args.keep_timing)
+            next_time = seconds + (end-start) / FPS
             if ids and abs(args.target-next_time) >= abs(args.target-seconds):
                 break
             ids.append(c["number"])
@@ -107,7 +138,8 @@ def chapter(value):
     return "".join("\\"+ch if ch in "\\;#=" else ch for ch in text)
 
 
-def assemble(folder, picks, output, music, volume):
+def assemble(folder, picks, output, args):
+    music, volume = args.music, args.volume
     if output.suffix.lower() != ".mp4" or output.exists() or output.is_symlink():
         raise ValueError(f"Choose a new .mp4 output file: {output}")
     if not math.isfinite(volume) or not 0 <= volume <= 4:
@@ -123,7 +155,7 @@ def assemble(folder, picks, output, music, volume):
                 seq.open("w", encoding="utf-8") as videos:
             print(";FFMETADATA1", file=tags)
             print("ffconcat version 1.0", file=videos)
-            for c in picks:
+            for order, c in enumerate(picks, start=1):
                 number = c["number"]
                 # Never use a path from imported JSON as an FFmpeg input.
                 name = f"Clips/{number:02}.mp4"
@@ -134,15 +166,23 @@ def assemble(folder, picks, output, music, volume):
                 count = stream["frames"]
                 if count != c["frames"] or not count or abs(stream["duration"] - count/FPS) > .003:
                     raise ValueError(f"Rebuild {name} from the source plan. Its timing has changed.")
-                print(f"file '../{name}'\nduration {count / FPS:.9f}", file=videos)
+                first, last = bounds(c, args.platform, args.keep_timing)
+                count = last - first
+                contacts = [t - first / FPS for t in c["keytimes"]]
+                if order == 1:
+                    poster = min(round(min(contacts, default=0) * FPS), count-1)
+                if args.platform == "original":
+                    entry = "../" + name
+                else:
+                    entry = f"part-{order}.mp4"
+                    render_social(src, work/entry, c, order, len(picks),
+                                  first, last, contacts, args)
+                print(f"file '{entry}'\nduration {count / FPS:.9f}", file=videos)
                 title = chapter(c["title"])
                 print(f"[CHAPTER]\nTIMEBASE=1/{FPS}\nSTART={frames}\nEND={frames+count}"
                       f"\ntitle={number:02}   {title}", file=tags)
-                write_audio(sound, pcm(stream, 0, count))
-                for t in c["keytimes"]:
-                    if not 0 <= t < count / FPS:
-                        raise ValueError(f"Check contact time in {name}")
-                    hits.append(frames / FPS + t)
+                write_audio(sound, pcm(stream, first/FPS, count))
+                hits.extend(frames/FPS + t for t in contacts)
                 frames += count
         audio = court
         if music != "none":
@@ -164,9 +204,17 @@ def assemble(folder, picks, output, music, volume):
                 any(abs(float(s["start_time"])) > .003 or
                     abs(float(s["duration"])-frames/FPS) > .035 for s in check["streams"][:2])):
             raise RuntimeError("Reel timing check failed")
+        if args.cover:
+            cover = work/"cover.jpg"
+            sp.run(FF + ["-ss", str(poster / FPS), "-i", str(rendered), "-frames:v", "1",
+                         "-q:v", "2", str(cover)], check=True)
+            args.cover.parent.mkdir(parents=True, exist_ok=True)
+            with args.cover.open("xb") as dest, cover.open("rb") as src:
+                shutil.copyfileobj(src, dest)
         with output.open("xb") as dest, rendered.open("rb") as src:
             shutil.copyfileobj(src, dest)
     print(f"{output} · {frames/FPS:.2f} s · {len(picks)} chapters")
+    return frames / FPS
 
 
 def build(args):
@@ -190,18 +238,46 @@ def build(args):
     picks = selection(args, clips)
     data = dict(title=str(plan.get("title") or "Tennis highlights"), target=args.target,
                 first=[c["number"] for c in picks], film="Highlights.mp4", clips=clips)
+    data["platform"] = args.platform
+    data["firstDuration"] = assemble(folder, picks, folder/data["film"], args)
     save(folder/"Selection.json", data)
+    write_picker(folder/"Pick your clips.html", data)
+
+
+def write_picker(path, data):
     template = (ROOT/"assets/picker.html").read_text(encoding="utf-8")
     payload = json.dumps(data, ensure_ascii=True, allow_nan=False).replace("<", r"\u003c")
-    html = template.replace("/*SESSION*/null", payload)
-    assemble(folder, picks, folder/data["film"], args.music, args.volume)
-    (folder/"Pick your clips.html").write_text(html, encoding="utf-8")
-    print(folder/"Pick your clips.html")
+    with path.open("x", encoding="utf-8") as file:
+        file.write(template.replace("/*SESSION*/null", payload))
+    print(path)
+
+
+def refresh_picker(folder):
+    """Add the latest UI beside an earlier build. Do not replace the original page."""
+    data = load(folder/"Selection.json")
+    if isinstance(data, list):
+        included = sorted((c for c in data if c.get("reelStart") is not None),
+                          key=lambda c: c["reelStart"])
+        for c in data:
+            c["wide"] = bool(c.get("wide"))
+        data = dict(title="Tennis highlights", clips=data, film="Highlights.mp4",
+                    first=[c["number"] for c in included])
+    lookup = by_id(data["clips"])
+    if not data["first"] or any(n not in lookup for n in data["first"]):
+        raise ValueError("Missing first-cut order. Rebuild the picker from your original plan.")
+    write_picker(folder/"Choose export style.html", data)
+
+
+def platform_name(name):
+    normalized = name.strip().casefold()
+    return {"xiaohongshu": "rednote", "小红书": "rednote", "xhs": "rednote"}.get(normalized, normalized)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="mode", required=True)
+    picker = sub.add_parser("picker", help="Add a new picker page to an existing clip folder")
+    picker.add_argument("folder", type=Path)
     suggest = sub.add_parser("suggest", help="Propose a plan from a verified shot index")
     suggest.add_argument("index", type=Path)
     suggest.add_argument("out", type=Path)
@@ -219,11 +295,24 @@ def main():
         pick = p.add_mutually_exclusive_group(required=p is reel)
         pick.add_argument("--ids", help="Ordered clip numbers, comma separated")
         pick.add_argument("--picks", type=Path, help="picks.json from the offline picker")
+        p.add_argument("--platform", type=platform_name, choices=PLATFORMS, help="Local edit style (default: saved choice or original)")
+        titles = p.add_mutually_exclusive_group()
+        titles.add_argument("--headline", help="First clip's on-screen title in a social edit")
+        titles.add_argument("--no-text", action="store_true", help="Hide social titles and graphics")
+        p.add_argument("--font", type=Path, help="Local TTF/OTF/TTC font for social titles")
+        p.add_argument("--zoom", type=float, help="Enlarge social footage (1–3.2, capped at portrait fill)")
+        p.add_argument("--focus-x", type=float, help="Fill portrait with a fixed crop around x (0–1); default keeps whole frame")
+        p.add_argument("--keep-timing", action="store_true", help="Preserve the full head and tail of each selected clip")
+        p.add_argument("--cover", type=Path, help="Save a matching JPEG at the first contact")
         p.add_argument("--music", default="none", help="none (court only), auto, or local music file")
         p.add_argument("--volume", type=float, default=1., help="Music gain")
     reel.add_argument("-o", "--output", required=True, type=Path)
     args = parser.parse_args()
     try:
+        if args.mode == "picker":
+            return refresh_picker(args.folder.resolve())
+        if args.mode != "suggest":
+            options(args)
         if args.mode == "suggest":
             if not 1 <= args.min_hits <= args.max_hits or args.limit < 1:
                 raise ValueError("Expected 1 <= min-hits <= max-hits and a positive limit")
@@ -234,7 +323,7 @@ def main():
             folder = args.folder.resolve()
             data = load(folder/"Selection.json")
             clips = data if isinstance(data, list) else data["clips"]
-            assemble(folder, selection(args, clips), args.output.absolute(), args.music, args.volume)
+            assemble(folder, selection(args, clips), args.output.absolute(), args)
     except (KeyError, IndexError, OSError, ValueError, TypeError, sp.CalledProcessError) as error:
         parser.error(str(error))
 

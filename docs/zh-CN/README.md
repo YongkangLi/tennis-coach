@@ -68,8 +68,8 @@ python examples/demo.py demo-output
 用浏览器打开 `demo-output/Picker/Pick your clips.html`，试着剪一版看看。
 
 1. 点片段旁边的 `+`，先选 03，再选 01。想换个开头，就用箭头调一下顺序。
-2. 点 **Play picks** 连起来看一遍。这里听到的是球场原声，配乐要等导出时才加进去。
-3. 点 **Copy numbers** 把编号复制给 Codex，或点 **Save picks** 下载选片清单 `picks.json`。
+2. 在 **Export style** 里选平台。点 **Play picks** 可以连着看原来的片段，听球场原声。画面样式和配乐要等导出时才加上。
+3. 用默认横版，点 **Copy numbers** 复制编号。选了平台，就点 **Copy request** 把剪辑要求复制给 Codex。点 **Save picks** 可以下载选片清单 `picks.json`，里面按顺序存着编号，选了平台也会一起保存。
 
 也可以自己跑下面的命令，把 03 和 01 剪在一起，自动配乐，导出到 `demo-output/final.mp4`。
 
@@ -79,6 +79,28 @@ python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
 ```
 
 想按刚才选的顺序剪，就把 `--ids 03,01` 换成 `--picks /path/to/picks.json`，填上清单的实际路径。再导出一版时，记得换个文件名。
+
+## 同样这两分，怎么剪成小红书练球日记？
+
+> $tennis-coach 帮我把 demo-output/Picker 里的 03 和 01 剪成一篇小红书练球日记，先放 03。第一段打上“今天练变线”，配乐的重拍尽量卡在击球那一下。
+
+```sh
+python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
+  --ids 03,01 --platform rednote --headline "今天练变线" \
+  --music auto -o demo-output/rednote.mp4
+```
+
+| `--platform` | 画幅 | 剪出来什么样 |
+| --- | --- | --- |
+| `rednote` | 3:4 | 小红书练球日记 |
+| `instagram` | 9:16 | 标题简洁，节奏紧凑 |
+| `facebook` | 9:16 | 适合 Reels，每分从头放到尾，配上标题 |
+| `facebook-feed` | 4:5 | 同样保留完整回合和标题，适合信息流 |
+| `tiktok` | 9:16 | 切得快，突出击球瞬间 |
+
+默认导出 16:9 横版。上面的例子里，不想加字就把 `--headline "今天练变线"` 换成 `--no-text`。每段都想从头留到尾，加 `--keep-timing`。只想听球场原声，去掉 `--music auto`。成片只存本机，不会自动发布。
+
+如果电脑上找不到中文字体，可以用 `--font` 指定本机的中文字体文件。
 
 ## 用自己的录像时
 

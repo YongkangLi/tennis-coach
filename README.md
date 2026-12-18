@@ -59,7 +59,9 @@ From the repository root with the environment activated, run the demo in a new f
 python examples/demo.py demo-output
 ```
 
-Open `demo-output/Picker/Pick your clips.html`. The demo generates simple court diagrams and synthetic hits locally. Add clips with `+`, move them with the arrows and use **Play picks** to preview the sequence. Use **Save picks** to download `picks.json` or **Copy numbers** to paste your selection into Codex.
+Open `demo-output/Picker/Pick your clips.html`. The demo generates simple court diagrams and synthetic hits locally. Add clips with `+`, move them with the arrows and choose a platform under **Export style**. **Play picks** always previews the individual clips with court sound. Styling and music come at export.
+
+Use **Copy numbers** for the original edit or **Copy request** for a social edit, then paste into Codex. **Save picks** downloads `picks.json` with your clip numbers in order and the platform if you chose one.
 
 Ask Codex to render your picks or try this example with clips 03 and 01.
 
@@ -68,7 +70,27 @@ python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
   --ids 03,01 --music auto -o demo-output/final.mp4
 ```
 
-Replace `--ids 03,01` with `--picks /path/to/picks.json` to use an exported selection. Pick a new output filename for every edit. The preview queue plays the individual clips with court sound. Soundtrack mixing happens during rendering.
+Replace `--ids 03,01` with `--picks /path/to/picks.json` to use a saved selection. Pick a new output filename for every edit.
+
+## Export the same points for social media
+
+> $tennis-coach Turn clips 03 and 01 from demo-output/Picker into an Instagram Reel, in that order. Put “Side to side” over the first clip and sync the music to the shots.
+
+```sh
+python skills/tennis-coach/scripts/highlights.py reel demo-output/Picker \
+  --ids 03,01 --platform instagram --headline "Side to side" \
+  --music auto -o demo-output/instagram.mp4
+```
+
+| `--platform` | Format | Edit |
+| --- | --- | --- |
+| `instagram` | 9:16 | Clean titles and tighter cuts |
+| `facebook` | 9:16 | Full points with titles for Reels |
+| `facebook-feed` | 4:5 | The same points and titles for the feed |
+| `tiktok` | 9:16 | Quick cuts with accents on contact |
+| `rednote` | 3:4 | A practice journal for Xiaohongshu |
+
+The default is the original 16:9 edit. For social edits, replace `--headline "Side to side"` with `--no-text` to skip titles. Add `--keep-timing` to keep each clip intact. Omit `--music auto` for court sound alone. The MP4 stays on your computer. Nothing gets posted.
 
 ## Working with real footage
 

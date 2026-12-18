@@ -1,4 +1,4 @@
 interface:
   display_name: "Tennis Coach"
-  short_description: "Review tennis strokes, pick highlights and build reels"
+  short_description: "Review tennis strokes and cut highlights for social media"
   default_prompt: "Use $tennis-coach to review my tennis footage and make a highlight reel with an interactive clip picker."
